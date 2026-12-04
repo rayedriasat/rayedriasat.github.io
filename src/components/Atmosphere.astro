@@ -10,7 +10,7 @@
 //   no per-frame style writes); all bead motion is computed on the GPU
 // - it runs on the wall clock: while the tab is hidden nothing is drawn, but on return the beads
 //   are where they would have been, and the first frame is painted the moment the tab shows
-// - resolution only drops after a sustained slowdown, never in the moments after a tab returns
+// - a fixed resolution (capped pixel count): it never re-sizes itself mid-flight
 // - a lost WebGL context is rebuilt; without WebGL the page keeps its plain paper
 ---
 
@@ -153,15 +153,11 @@ void main() {
     type Uniforms = Record<string, WebGLUniformLocation | null>;
     let ground: { p: WebGLProgram; buf: WebGLBuffer; u: Uniforms; aP: number } | null = null;
     let beads: { p: WebGLProgram; buf: WebGLBuffer; u: Uniforms; n: number; aC: number; aS: number } | null = null;
-    let scale = 1;
     let raf = 0;
     let last = 0;
     let sim = 0;
     let born = 0;
     let fade = 0;
-    let warm = 0; // frames since the loop (re)started
-    let avg = 1 / 60;
-    let lastScaleChange = 0;
     const C = { dark: 0, paper: [0.97, 0.96, 0.93], cobalt: [0.12, 0.27, 0.84], ink: [0.09, 0.13, 0.23], tint: [0.8, 0.84, 0.98] };
 
     const hex = (v: string, fb: number[]) => {
@@ -279,7 +275,10 @@ void main() {
     const size = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      k = Math.min(devicePixelRatio || 1, 2) * scale;
+      // fixed resolution, capped at about 2.4 million pixels. It never adapts: a background tab gets
+      // throttled frames, and adapting to those left the canvas blurry and re-sizing after a tab switch
+      k = Math.min(devicePixelRatio || 1, 2);
+      k = Math.min(k, Math.sqrt(2.4e6 / Math.max(1, w * h)));
       const W = Math.max(1, Math.round(w * k));
       const H = Math.max(1, Math.round(h * k));
       if (canvas.width !== W || canvas.height !== H) {
@@ -290,23 +289,13 @@ void main() {
       gl?.viewport(0, 0, W, H);
     };
 
-    // resolution follows a sustained average, ignoring the first two seconds after any (re)start
-    const adapt = (dt: number, now: number) => {
-      avg += (dt - avg) * 0.02;
-      if (warm < 120 || now - lastScaleChange < 3000) return;
-      if (avg > 0.024 && scale > 0.5) scale = Math.max(0.5, scale * 0.8);
-      else if (avg < 0.0175 && scale < 1 && now - lastScaleChange > 8000) scale = Math.min(1, scale / 0.8);
-      else return;
-      lastScaleChange = now;
-      size();
-    };
 
     const wanderX = () => w * (0.55 + 0.33 * Math.sin(sim * 0.19));
     const wanderY = () => h * (0.42 + 0.28 * Math.sin(sim * 0.15 + 1.1));
 
     const step = (dt: number, now: number) => {
       sim = (now - born) / 1000;
-      fade = Math.min(1, fade + dt / 1.6);
+      fade = Math.min(1, fade + dt / 0.6);
       // where the lamp is heading: the pointer while it is in use, otherwise a slow wander
       const active = now - pointer.t < 2500 && pointer.x >= 0;
       const tx = active ? pointer.x : wanderX();
@@ -372,8 +361,6 @@ void main() {
       raf = requestAnimationFrame(frame);
       const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
       last = now;
-      warm++;
-      adapt(dt, now);
       step(dt, now);
       render();
     };
@@ -391,7 +378,6 @@ void main() {
       }
       render();
       last = 0;
-      warm = 0;
       raf = requestAnimationFrame(frame);
     };
     const stop = () => {
@@ -448,9 +434,8 @@ void main() {
       canvas.addEventListener('webglcontextrestored', () => setup(show));
     };
 
-    const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 600 }) : start()), 700);
-    if (document.readyState === 'complete') later();
-    else addEventListener('load', later, { once: true });
+    // straight after the first paint: the shaders compile off the main thread, so this costs little
+    requestAnimationFrame(() => setTimeout(start, 0));
   }
 </script>
 
@@ -465,7 +450,7 @@ void main() {
     height: 100lvh; /* a phone's address bar sliding away never resizes it */
     pointer-events: none;
     opacity: 0;
-    transition: opacity 1.2s var(--ease-out);
+    transition: opacity 0.5s var(--ease-out);
   }
 
   /* it paints the paper itself, so fading it in over the same paper is seamless */
