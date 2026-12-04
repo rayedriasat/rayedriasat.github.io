@@ -1,0 +1,126 @@
+---
+// The pointer is a light: headings and paragraphs near it pick up a spectrum (white-hot or
+// cobalt at the core, then sky, violet, peach) that fades into the text's own colour.
+// Only elements the light reaches paint a radial gradient clipped to their glyphs (the rest stay
+// plain text, cheap to repaint); only they are updated, and all reads happen before all writes, once per frame.
+// The text's own `color` is never changed, so underlines, icons and contrast checks are untouched.
+---
+
+<script>
+  const R = 180; // light radius in px; keep in step with the CSS
+  const SKIP = 'svg, script, style, noscript, template, pre, code, kbd';
+  // boxes that fill on hover: their text keeps its own colour, or the fill would swallow it
+  const BOXES = 'button, input, select, textarea, [role="button"], .action, .nav-cv, .lb-close';
+
+  const init = () => {
+    const root = document.documentElement;
+    const lit = new Set<HTMLElement>();
+    const styles = new Map<Element, CSSStyleDeclaration>();
+    const style = (el: Element) => styles.get(el) ?? styles.set(el, getComputedStyle(el)).get(el)!;
+    const isInline = (el: Element) => style(el).display.startsWith('inline');
+    const painted = (el: Element) => {
+      const cs = style(el);
+      return cs.backgroundImage !== 'none' || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor);
+    };
+
+    for (const scope of document.querySelectorAll('main, footer')) {
+      const walk = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.nodeValue!.trim() && !n.parentElement!.closest(SKIP) ? 1 : 2),
+      });
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const box = n.parentElement!.closest(BOXES);
+        if (box) {
+          box.setAttribute('data-unlit', '');
+          continue;
+        }
+        const el = n.parentElement!;
+        if (lit.has(el) || el.hasAttribute('data-unlit')) continue;
+        let owner: Element | null = el;
+        if (isInline(el)) {
+          let block = el.parentElement!;
+          while (isInline(block) && block.parentElement) block = block.parentElement;
+          // same colour as its block: let the block's light show through it
+          if (style(el).color === style(block).color && !painted(el)) owner = block;
+          // its own colour (a link): its own light, unless it wraps, where a gradient would split
+          else if (painted(el) || el.getClientRects().length > 1) owner = null;
+        }
+        if (!owner || painted(owner)) {
+          el.setAttribute('data-unlit', '');
+          continue;
+        }
+        owner.setAttribute('data-lit', '');
+        lit.add(owner as HTMLElement);
+      }
+    }
+    root.classList.add('text-lit');
+
+    // only elements near the screen are measured
+    const near = new Set<HTMLElement>();
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => (e.isIntersecting ? near.add(e.target as HTMLElement) : near.delete(e.target as HTMLElement))),
+      { rootMargin: `${R}px 0px` },
+    );
+    lit.forEach((el) => io.observe(el));
+
+    const on = new Set<HTMLElement>();
+    let px = -1e5;
+    let py = -1e5;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const hits: [HTMLElement, number, number][] = [];
+      for (const el of near) {
+        const r = el.getBoundingClientRect();
+        const dx = Math.max(r.left - px, 0, px - r.right);
+        const dy = Math.max(r.top - py, 0, py - r.bottom);
+        if (dx * dx + dy * dy < R * R) hits.push([el, px - r.left, py - r.top]);
+      }
+      const still = new Set<HTMLElement>();
+      for (const [el, x, y] of hits) {
+        el.style.setProperty('--mx', `${x.toFixed(1)}px`);
+        el.style.setProperty('--my', `${y.toFixed(1)}px`);
+        if (!on.has(el)) el.setAttribute('data-lit-on', '');
+        still.add(el);
+      }
+      // text outside the light goes back to plain text, which is cheap to repaint
+      for (const el of on) if (!still.has(el)) el.removeAttribute('data-lit-on');
+      on.clear();
+      still.forEach((el) => on.add(el));
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    const aim = (x: number, y: number) => {
+      px = x;
+      py = y;
+      queue();
+    };
+    const off = () => aim(-1e5, -1e5);
+
+    addEventListener('pointermove', (e) => e.pointerType === 'mouse' && aim(e.clientX, e.clientY), { passive: true });
+    for (const type of ['touchstart', 'touchmove'])
+      addEventListener(
+        type,
+        (e) => {
+          const t = (e as TouchEvent).touches[0];
+          if (t) aim(t.clientX, t.clientY);
+        },
+        { passive: true },
+      );
+    addEventListener('touchend', off, { passive: true });
+    addEventListener('touchcancel', off, { passive: true });
+    root.addEventListener('pointerleave', off);
+    addEventListener('blur', off);
+    addEventListener('scroll', () => px > -1e4 && queue(), { passive: true });
+  };
+
+  // once the page has loaded and is idle, so setting up never competes with the first paint
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(init, { timeout: 1500 }) : setTimeout(init, 300));
+  if ('IntersectionObserver' in window) {
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+  }
+</script>

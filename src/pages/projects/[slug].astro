@@ -25,30 +25,30 @@ const { Content } = await render(project);
 
 <Base title={`${p.title}: ${p.category} | Rayed Riasat Rabbi`} description={p.summary} type="article">
   <article class="wrap">
-    <nav class="crumb mono" aria-label="Breadcrumb">
+    <nav class="crumb mono load-in" aria-label="Breadcrumb">
       <a href="/#projects">All projects</a>
     </nav>
 
     <header class="entry head">
-      <div class="note mono">
+      <div class="note mono load-in" style="--d: 1">
         <p>{p.year}</p>
         <p>{p.context}</p>
         <p>{p.team}</p>
       </div>
       <div class="body">
-        <p class="category mono">{p.category}</p>
-        <h1>{p.title}</h1>
-        <p class="lede">{p.summary}</p>
-        <p class="role"><span class="k">My part.</span> {p.role}</p>
-        {p.credit && <p class="credit"><span class="k">Credit.</span> {p.credit}</p>}
-        <ul class="links">
+        <p class="category mono load-in" style="--d: 1">{p.category}</p>
+        <h1 class="load-in" style="--d: 2">{p.title}</h1>
+        <p class="lede load-in" style="--d: 3">{p.summary}</p>
+        <p class="role load-in" style="--d: 4"><span class="k">My part.</span> {p.role}</p>
+        {p.credit && <p class="credit load-in" style="--d: 4"><span class="k">Credit.</span> {p.credit}</p>}
+        <ul class="links load-in" style="--d: 5">
           <li><a class="action primary" href={p.repo}>Source code on GitHub</a></li>
           {p.demo && <li><a class="action" href={p.demo}>Open the live demo</a></li>}
         </ul>
       </div>
     </header>
 
-    <div class="hero-figure">
+    <div class="hero-figure load-in" style="--d: 6">
       {p.diagram === 'scholarmate' && <ScholarMateArchitecture />}
       {
         p.cover && (

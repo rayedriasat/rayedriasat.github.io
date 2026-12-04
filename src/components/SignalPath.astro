@@ -94,19 +94,22 @@ const stages = [
 </figure>
 
 <script>
+  // Draws once when it scrolls into view, the same in every browser.
   const fig = document.querySelector<HTMLElement>('[data-signal]');
-  if (fig && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    fig.classList.add('armed');
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          fig.classList.add('play');
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(fig);
+  if (fig) {
+    if (!('IntersectionObserver' in window)) fig.classList.add('play');
+    else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            fig.classList.add('play');
+            io.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      );
+      io.observe(fig);
+    }
   }
 </script>
 
@@ -175,39 +178,44 @@ const stages = [
     color: var(--ink-soft);
   }
 
-  /* The figure draws itself once, when it first scrolls into view.
-     Without JavaScript (no .armed class) it is simply shown complete. */
-  @media (prefers-reduced-motion: no-preference) {
-    .armed .trace {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
+  /* The figure draws itself once, when it first scrolls into view. Hidden from first paint
+     (html.js); without JavaScript it is simply shown complete. */
+  /* gap twice the dash, so rounding in the path length can never leave a sliver showing */
+  :global(.js) .signal:not(.play) .trace {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
 
-    .armed .node,
-    .armed .stages li {
-      opacity: 0;
-    }
+  :global(.js) .signal:not(.play) .node,
+  :global(.js) .signal:not(.play) .stages li {
+    opacity: 0;
+  }
 
-    .armed.play .trace {
-      animation: draw 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.1s forwards;
-    }
+  .play .trace {
+    animation: draw 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.2s backwards;
+  }
 
-    .armed.play .node,
-    .armed.play .stages li {
-      animation: appear 0.5s ease-out forwards;
-      animation-delay: calc(0.25s + var(--i) * 0.55s);
-    }
+  .play .node,
+  .play .stages li {
+    animation: appear 0.8s var(--ease-out) backwards;
+    animation-delay: calc(0.35s + var(--i) * 0.55s);
   }
 
   @keyframes draw {
+    from {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1;
+    }
     to {
+      stroke-dasharray: 1 2;
       stroke-dashoffset: 0;
     }
   }
 
   @keyframes appear {
-    to {
-      opacity: 1;
+    from {
+      opacity: 0;
+      translate: 0 calc(10px * var(--motion));
     }
   }
 
@@ -229,6 +237,8 @@ const stages = [
 
     .st::before {
       margin-left: calc(-1.2rem - 6px);
+      /* the title starts at its own box edge: lit text is clipped to that box */
+      margin-right: calc(0.7rem - 3px);
     }
 
     .stages p:not(.st) {

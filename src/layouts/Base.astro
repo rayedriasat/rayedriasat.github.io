@@ -8,9 +8,13 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
+import Atmosphere from '../components/Atmosphere.astro';
+import TextLight from '../components/TextLight.astro';
+import Reveal from '../components/Reveal.astro';
 import { profile } from '../data/site';
 // Preload the headline face so the hero headline does not reflow on load.
 import serifLatin from '../assets/fonts/newsreader-opsz-latin.woff2?url';
+import sansLatin from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -51,13 +55,55 @@ const person = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4ec" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Before first paint: the stored theme, else the system setting. No flash of the wrong theme.
+      (() => {
+        const d = document.documentElement;
+        let t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        d.classList.add('js');
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0f1422';
+        // A reload starts the page from the top (browsers would restore the old scroll position,
+        // or jump back to a #section). Back and forward still return to where you were.
+        try {
+          const nav = performance.getEntriesByType('navigation')[0];
+          if (nav && nav.type === 'reload' && 'scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+            if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+            addEventListener(
+              'load',
+              () => {
+                scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                setTimeout(() => (history.scrollRestoration = 'auto'));
+              },
+              { once: true },
+            );
+          }
+        } catch {}
+        // Entrance animations wait for the fonts (at most 0.45 s), so text never re-flows mid-animation.
+        const go = () => d.classList.add('fonts-ready');
+        setTimeout(go, 450);
+        if (document.fonts && document.fonts.load) {
+          Promise.all([
+            document.fonts.load('500 1em "Newsreader Variable"'),
+            document.fonts.load('400 1em "IBM Plex Sans"'),
+          ]).then(go, go);
+        } else go();
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#f7f4ec" />
     <meta name="author" content={profile.name} />
 
     <meta property="og:type" content={type} />
@@ -84,5 +130,29 @@ const person = {
       <slot />
     </main>
     <Footer />
+    <Reveal />
+    <TextLight />
+    <Atmosphere />
+    {
+      import.meta.env.PROD && (
+        <script is:inline>
+          // Repeat visits load from the cache, with fresh copies fetched in the background (public/sw.js).
+          if ('serviceWorker' in navigator)
+            addEventListener('load', () => {
+              navigator.serviceWorker
+                .register('/sw.js')
+                .then(() => navigator.serviceWorker.ready)
+                .then((reg) => {
+                  const urls = performance
+                    .getEntriesByType('resource')
+                    .map((e) => e.name)
+                    .filter((u) => u.startsWith(location.origin + '/_astro/'));
+                  if (reg.active) reg.active.postMessage({ type: 'warm', urls });
+                })
+                .catch(() => {});
+            });
+        </script>
+      )
+    }
   </body>
 </html>

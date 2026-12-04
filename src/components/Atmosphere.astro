@@ -1,0 +1,481 @@
+---
+// Background: glass beads rising and wandering through a shallow 3D volume, lit by a lamp.
+// Each bead has its own speed, sway and rhythm, so the field never settles into a pattern.
+// The lamp follows the pointer or a finger on a soft spring (it trails a little behind the hand),
+// and wanders across the page on its own when nobody is pointing. Beads catch the light with an
+// iridescent rim, part around the lamp and are dragged a little by its motion.
+//
+// Built to stay smooth for the page's whole life:
+// - one opaque WebGL canvas paints the paper, the lamp and every bead (no blended layers, and
+//   no per-frame style writes); all bead motion is computed on the GPU
+// - it runs on the wall clock: while the tab is hidden nothing is drawn, but on return the beads
+//   are where they would have been, and the first frame is painted the moment the tab shows
+// - resolution only drops after a sustained slowdown, never in the moments after a tab returns
+// - a lost WebGL context is rebuilt; without WebGL the page keeps its plain paper
+---
+
+<canvas class="atmosphere" aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.atmosphere');
+
+  const HEAD = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+`;
+
+  // full-screen paper with the pool of light
+  const GROUND_V = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+  const GROUND_F = `${HEAD}
+uniform vec2 uView; // css px
+uniform float uK;   // device px per css px
+uniform vec2 uLight;
+uniform vec3 uPaper;
+uniform vec3 uTint;
+uniform float uDark;
+uniform float uFade;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uView.y * uK - gl_FragCoord.y) / uK;
+  vec2 d = (p - uLight) / 100.0; // in units of 100 px, so squares stay small on phones
+  float r2 = dot(d, d);
+  float core = exp(-r2 / 0.18);
+  float mid = exp(-r2 / 3.2);
+  float wide = 1.0 / (1.0 + r2 / 25.0);
+  vec3 col = uPaper;
+  if (uDark > 0.5) {
+    col += (vec3(0.47, 0.6, 1.0) * 0.05 * wide + vec3(0.6, 0.72, 1.0) * 0.1 * mid + vec3(0.92, 0.95, 1.0) * 0.34 * core) * uFade;
+  } else {
+    // a blue-violet pool with a white-hot centre, so the light reads on paper
+    col = mix(col, uTint, (0.1 * wide + 0.55 * mid) * uFade);
+    col = mix(col, vec3(1.0), 0.85 * core * uFade);
+  }
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+  const BEAD_V = `
+attribute vec2 aCorner;
+attribute vec4 aSeed;
+uniform vec2 uView;
+uniform float uTime;
+uniform vec2 uLight;
+uniform vec2 uVel;
+uniform vec2 uPtr;
+uniform float uScroll;
+varying vec2 vUv;
+varying vec2 vToL;
+varying float vR;
+varying float vZ;
+void main() {
+  float z = fract(aSeed.w * 7.31);
+  float r2 = aSeed.z;
+  float r3 = fract(aSeed.w * 13.7 + r2 * 3.1);
+  float r4 = fract(r2 * 7.7 + aSeed.w * 1.9);
+  float ph = aSeed.w * 6.2831;
+  float t = uTime;
+  vec2 c = aSeed.xy * uView;
+  // every bead rises at its own pace (near ones faster) ...
+  c.y -= t * (5.0 + 24.0 * z + 10.0 * r3);
+  // ... and sways on two rhythms of its own, so no two move alike
+  float f1 = 0.3 + 0.75 * r2;
+  float f2 = 0.25 + 0.6 * r3;
+  float amp = (26.0 + 70.0 * r4) * (0.6 + 0.6 * z);
+  c += vec2(sin(t * f1 + ph) + 0.55 * sin(t * f2 * 2.3 + ph * 2.1),
+            cos(t * f2 + ph * 1.3) + 0.55 * cos(t * f1 * 1.7 + ph * 0.7)) * amp;
+  // depth: near beads shift more with the pointer and the scroll
+  c -= uPtr * (6.0 + 38.0 * z);
+  c.y -= uScroll * (0.03 + 0.11 * z);
+  float span = uView.y + 240.0;
+  c.y = mod(c.y + 120.0, span) - 120.0;
+  // the lamp parts the beads and drags them along when it moves fast
+  vec2 d = (c - uLight) / 100.0;
+  float dist = length(d) + 0.00001;
+  float f = exp(-dist * dist / 4.5);
+  c += d / dist * f * (16.0 + 56.0 * z) + uVel * f * 0.05 * (0.3 + z);
+  float r = mix(2.4, 13.0, z * z);
+  float pad = r + 1.5;
+  vUv = aCorner * pad / r;
+  vToL = uLight - (c + aCorner * pad); // affine, so interpolating it is exact
+  vR = r;
+  vZ = z;
+  vec2 p = (c + aCorner * pad) / uView * 2.0 - 1.0;
+  gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
+}`;
+
+  const BEAD_F = `${HEAD}
+uniform float uDark;
+uniform float uFade;
+uniform vec3 uCobalt;
+uniform vec3 uInk;
+varying vec2 vUv;
+varying vec2 vToL;
+varying float vR;
+varying float vZ;
+void main() {
+  float r2 = dot(vUv, vUv);
+  if (r2 > 1.0) discard;
+  float aa = clamp((1.0 - sqrt(r2)) * vR, 0.0, 1.0);
+  vec3 n = vec3(vUv, sqrt(1.0 - r2));
+  vec2 toL = vToL / 100.0;
+  float q = length(toL) / 2.8;
+  vec3 L = normalize(vec3(toL, 1.5));
+  float diff = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 70.0);
+  float fres = pow(1.0 - n.z, 2.2);
+  float near = 1.0 / (1.0 + q * q);
+  // thin-film colours on the rim: sky, violet, peach (the same light the text catches)
+  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (fres * 0.85 + near * 0.35 + vec3(0.0, 0.33, 0.67)));
+  irid = mix(vec3(1.0), irid, 0.55);
+  vec3 col;
+  float a;
+  if (uDark > 0.5) {
+    col = uCobalt * (0.25 + 0.6 * fres) + irid * fres * (0.25 + 0.9 * near) + spec * (0.35 + 1.8 * near) + uCobalt * diff * near * 0.6;
+    a = 0.08 + 0.6 * fres + spec * (0.35 + near) + diff * near * 0.25;
+  } else {
+    col = mix(uCobalt, uInk, 0.35) * (0.5 + 0.4 * fres) + irid * fres * near * 0.5 + spec * (0.6 + 1.2 * near);
+    a = 0.05 + 0.5 * fres + spec * (0.45 + near) + diff * near * 0.12;
+  }
+  a = clamp(a, 0.0, 1.0) * (0.35 + 0.65 * vZ) * aa * uFade;
+  gl_FragColor = vec4(min(col, vec3(1.0)) * a, a);
+}`;
+
+  if (canvas) {
+    const root = document.documentElement;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: -1, y: -1, t: -1e9 };
+    const light = { x: 0, y: 0, vx: 0, vy: 0 };
+    const tilt = { x: 0, y: 0 };
+    let w = 0;
+    let h = 0;
+    let k = 1;
+    let gl: WebGLRenderingContext | null = null;
+    type Uniforms = Record<string, WebGLUniformLocation | null>;
+    let ground: { p: WebGLProgram; buf: WebGLBuffer; u: Uniforms; aP: number } | null = null;
+    let beads: { p: WebGLProgram; buf: WebGLBuffer; u: Uniforms; n: number; aC: number; aS: number } | null = null;
+    let scale = 1;
+    let raf = 0;
+    let last = 0;
+    let sim = 0;
+    let born = 0;
+    let fade = 0;
+    let warm = 0; // frames since the loop (re)started
+    let avg = 1 / 60;
+    let lastScaleChange = 0;
+    const C = { dark: 0, paper: [0.97, 0.96, 0.93], cobalt: [0.12, 0.27, 0.84], ink: [0.09, 0.13, 0.23], tint: [0.8, 0.84, 0.98] };
+
+    const hex = (v: string, fb: number[]) => {
+      const m = v.trim().match(/^#([0-9a-f]{6})$/i);
+      if (!m) return fb;
+      const n = parseInt(m[1], 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    };
+    const readColors = () => {
+      const cs = getComputedStyle(root);
+      C.dark = root.dataset.theme === 'dark' ? 1 : 0;
+      C.paper = hex(cs.getPropertyValue('--paper'), C.paper);
+      C.cobalt = hex(cs.getPropertyValue('--cobalt'), C.cobalt);
+      C.ink = hex(cs.getPropertyValue('--ink'), C.ink);
+      // the light on paper: cobalt washed toward white, with a touch of violet
+      C.tint = C.cobalt.map((c, i) => 1 - (1 - c) * 0.24 + (i === 0 ? 0.03 : 0));
+    };
+
+    // same field on every device: seeded, denser on the right, a few strays elsewhere
+    const seeds = (n: number, narrow: boolean) => {
+      let s = 1204;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+      const out: number[][] = [];
+      for (let i = 0; i < n; i++) {
+        const cloud = rnd() < 0.7;
+        const x = cloud ? (narrow ? 0.9 : 0.76) + g() * (narrow ? 0.22 : 0.18) : rnd();
+        out.push([x, rnd(), rnd(), rnd()]);
+      }
+      // far beads first, so near ones are drawn over them
+      return out.sort((a, b) => ((a[3] * 7.31) % 1) - ((b[3] * 7.31) % 1));
+    };
+
+    // compile now, check later: with KHR_parallel_shader_compile the browser compiles off the
+    // main thread and this never blocks the page
+    const compile = (g: WebGLRenderingContext, vs: string, fs: string) => {
+      const p = g.createProgram()!;
+      for (const [type, src] of [
+        [g.VERTEX_SHADER, vs],
+        [g.FRAGMENT_SHADER, fs],
+      ] as const) {
+        const sh = g.createShader(type)!;
+        g.shaderSource(sh, src);
+        g.compileShader(sh);
+        g.attachShader(p, sh);
+      }
+      g.linkProgram(p);
+      return p;
+    };
+    const uniforms = (g: WebGLRenderingContext, p: WebGLProgram, names: string[]) => {
+      if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) || 'link failed');
+      const u: Uniforms = {};
+      for (const name of names) u[name] = g.getUniformLocation(p, name);
+      return u;
+    };
+
+    const setup = (done: () => void) => {
+      const g = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+      if (!g) return; // no WebGL: the page keeps its plain paper
+      const ext = g.getExtension('KHR_parallel_shader_compile');
+      const gp = compile(g, GROUND_V, GROUND_F);
+      const bp = compile(g, BEAD_V, BEAD_F);
+      const finish = () => {
+        if (g.isContextLost()) return;
+        if (ext && !(g.getProgramParameter(gp, ext.COMPLETION_STATUS_KHR) && g.getProgramParameter(bp, ext.COMPLETION_STATUS_KHR))) {
+          setTimeout(finish, 16);
+          return;
+        }
+        try {
+          const gbuf = g.createBuffer()!;
+          g.bindBuffer(g.ARRAY_BUFFER, gbuf);
+          g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+          ground = {
+            p: gp,
+            u: uniforms(g, gp, ['uView', 'uK', 'uLight', 'uPaper', 'uTint', 'uDark', 'uFade']),
+            buf: gbuf,
+            aP: g.getAttribLocation(gp, 'aPos'),
+          };
+          const narrow = innerWidth < 700;
+          const data = seeds(narrow ? 44 : 160, narrow); // phones: the text column is the whole width
+          const corners = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
+          const arr = new Float32Array(data.length * 36);
+          let o = 0;
+          for (const sd of data)
+            for (let v = 0; v < 6; v++) arr.set([corners[v * 2], corners[v * 2 + 1], sd[0], sd[1], sd[2], sd[3]], (o += 6) - 6);
+          const bbuf = g.createBuffer()!;
+          g.bindBuffer(g.ARRAY_BUFFER, bbuf);
+          g.bufferData(g.ARRAY_BUFFER, arr, g.STATIC_DRAW);
+          beads = {
+            p: bp,
+            u: uniforms(g, bp, ['uView', 'uTime', 'uLight', 'uVel', 'uPtr', 'uScroll', 'uDark', 'uFade', 'uCobalt', 'uInk']),
+            buf: bbuf,
+            n: data.length * 6,
+            aC: g.getAttribLocation(bp, 'aCorner'),
+            aS: g.getAttribLocation(bp, 'aSeed'),
+          };
+        } catch (err) {
+          console.warn(err);
+          return;
+        }
+        g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+        gl = g;
+        size();
+        done();
+      };
+      setTimeout(finish, ext ? 16 : 50);
+    };
+
+    const show = () => {
+      render();
+      root.classList.add('atmosphere-on');
+      run();
+    };
+
+    const size = () => {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      k = Math.min(devicePixelRatio || 1, 2) * scale;
+      const W = Math.max(1, Math.round(w * k));
+      const H = Math.max(1, Math.round(h * k));
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+      k = W / Math.max(1, w);
+      gl?.viewport(0, 0, W, H);
+    };
+
+    // resolution follows a sustained average, ignoring the first two seconds after any (re)start
+    const adapt = (dt: number, now: number) => {
+      avg += (dt - avg) * 0.02;
+      if (warm < 120 || now - lastScaleChange < 3000) return;
+      if (avg > 0.024 && scale > 0.5) scale = Math.max(0.5, scale * 0.8);
+      else if (avg < 0.0175 && scale < 1 && now - lastScaleChange > 8000) scale = Math.min(1, scale / 0.8);
+      else return;
+      lastScaleChange = now;
+      size();
+    };
+
+    const wanderX = () => w * (0.55 + 0.33 * Math.sin(sim * 0.19));
+    const wanderY = () => h * (0.42 + 0.28 * Math.sin(sim * 0.15 + 1.1));
+
+    const step = (dt: number, now: number) => {
+      sim = (now - born) / 1000;
+      fade = Math.min(1, fade + dt / 1.6);
+      // where the lamp is heading: the pointer while it is in use, otherwise a slow wander
+      const active = now - pointer.t < 2500 && pointer.x >= 0;
+      const tx = active ? pointer.x : wanderX();
+      const ty = active ? pointer.y : wanderY();
+      // a soft spring: it trails the hand by a beat and settles without bouncing
+      const kk = active ? 38 : 6;
+      const c = 2 * 0.9 * Math.sqrt(kk);
+      light.vx += (kk * (tx - light.x) - c * light.vx) * dt;
+      light.vy += (kk * (ty - light.y) - c * light.vy) * dt;
+      light.x += light.vx * dt;
+      light.y += light.vy * dt;
+      const e = Math.min(1, dt * 3);
+      tilt.x += ((active ? (pointer.x / w) * 2 - 1 : 0) - tilt.x) * e;
+      tilt.y += ((active ? (pointer.y / h) * 2 - 1 : 0) - tilt.y) * e;
+    };
+
+    const render = () => {
+      if (!gl || !ground || !beads) return;
+      const g = gl;
+      g.disable(g.BLEND);
+      g.useProgram(ground.p);
+      g.bindBuffer(g.ARRAY_BUFFER, ground.buf);
+      g.disableVertexAttribArray(beads.aC);
+      g.disableVertexAttribArray(beads.aS);
+      g.enableVertexAttribArray(ground.aP);
+      g.vertexAttribPointer(ground.aP, 2, g.FLOAT, false, 0, 0);
+      const gu = ground.u;
+      g.uniform2f(gu.uView, w, h);
+      g.uniform1f(gu.uK, k);
+      g.uniform2f(gu.uLight, light.x, light.y);
+      g.uniform3fv(gu.uPaper, C.paper);
+      g.uniform3fv(gu.uTint, C.tint);
+      g.uniform1f(gu.uDark, C.dark);
+      g.uniform1f(gu.uFade, fade);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+
+      g.enable(g.BLEND);
+      g.useProgram(beads.p);
+      g.bindBuffer(g.ARRAY_BUFFER, beads.buf);
+      const { aC, aS } = beads;
+      g.disableVertexAttribArray(ground.aP);
+      g.enableVertexAttribArray(aC);
+      g.vertexAttribPointer(aC, 2, g.FLOAT, false, 24, 0);
+      g.enableVertexAttribArray(aS);
+      g.vertexAttribPointer(aS, 4, g.FLOAT, false, 24, 8);
+      const sp = Math.hypot(light.vx, light.vy);
+      const vk = sp > 1600 ? 1600 / sp : 1;
+      const bu = beads.u;
+      g.uniform2f(bu.uView, w, h);
+      g.uniform1f(bu.uTime, sim);
+      g.uniform2f(bu.uLight, light.x, light.y);
+      g.uniform2f(bu.uVel, light.vx * vk, light.vy * vk);
+      g.uniform2f(bu.uPtr, tilt.x, tilt.y);
+      g.uniform1f(bu.uScroll, reduce.matches ? 0 : scrollY);
+      g.uniform1f(bu.uDark, C.dark);
+      g.uniform1f(bu.uFade, fade);
+      g.uniform3fv(bu.uCobalt, C.cobalt);
+      g.uniform3fv(bu.uInk, C.ink);
+      g.drawArrays(g.TRIANGLES, 0, beads.n);
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
+      last = now;
+      warm++;
+      adapt(dt, now);
+      step(dt, now);
+      render();
+    };
+
+    const run = () => {
+      if (raf || document.hidden || !gl) return;
+      // paint the present moment straight away, then carry on as if it never stopped
+      const now = performance.now();
+      sim = (now - born) / 1000;
+      if (now - pointer.t > 2500) {
+        // the wandering lamp, too, is where it would have been
+        light.x = wanderX();
+        light.y = wanderY();
+        light.vx = light.vy = 0;
+      }
+      render();
+      last = 0;
+      warm = 0;
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const start = () => {
+      readColors();
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      light.x = w * 0.62;
+      light.y = h * 0.4;
+      born = performance.now();
+      setup(show);
+
+      const move = (x: number, y: number) => {
+        pointer.x = x;
+        pointer.y = y;
+        pointer.t = performance.now();
+      };
+      addEventListener('pointermove', (e) => move(e.clientX, e.clientY), { passive: true });
+      addEventListener('pointerdown', (e) => move(e.clientX, e.clientY), { passive: true });
+      for (const type of ['touchstart', 'touchmove'])
+        addEventListener(
+          type,
+          (e) => {
+            const p = (e as TouchEvent).touches[0];
+            if (p) move(p.clientX, p.clientY);
+          },
+          { passive: true },
+        );
+      root.addEventListener('pointerleave', () => (pointer.t = -1e9));
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+      addEventListener('pageshow', run);
+      addEventListener('pagehide', stop);
+      addEventListener('resize', () =>
+        requestAnimationFrame(() => {
+          size();
+          render();
+        }),
+      );
+      // the new theme is painted at once, so a theme crossfade captures it
+      new MutationObserver(() => {
+        readColors();
+        render();
+      }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        stop();
+        gl = null;
+        root.classList.remove('atmosphere-on');
+      });
+      canvas.addEventListener('webglcontextrestored', () => setup(show));
+    };
+
+    const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 600 }) : start()), 700);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+  }
+</script>
+
+<style>
+  .atmosphere {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh; /* a phone's address bar sliding away never resizes it */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+
+  /* it paints the paper itself, so fading it in over the same paper is seamless */
+  :global(.atmosphere-on) .atmosphere {
+    opacity: 1;
+  }
+
+  @media print {
+    .atmosphere {
+      display: none;
+    }
+  }
+</style>

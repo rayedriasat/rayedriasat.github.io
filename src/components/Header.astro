@@ -4,9 +4,12 @@ import { nav, profile } from '../data/site';
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
-      <span>Rayed Riasat Rabbi</span>
-    </a>
+    <div class="brand">
+      <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
+        <span>Rayed Riasat Rabbi</span>
+      </a>
+      <span class="crumb" aria-hidden="true"></span>
+    </div>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="visually-hidden">Open navigation</span>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -19,10 +22,76 @@ import { nav, profile } from '../data/site';
         <li><a class="nav-cv" href="/files/Rayed_Riasat_Rabbi_CV.pdf">CV<span class="visually-hidden"> (PDF)</span></a></li>
       </ul>
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <mask id="tt-mask">
+          <rect width="24" height="24" fill="#fff"></rect>
+          <circle class="tt-bite" cx="24" cy="4" r="7" fill="#000"></circle>
+        </mask>
+        <circle class="tt-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tt-mask)"></circle>
+        <path class="tt-rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
+      </svg>
+    </button>
   </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
 </header>
 
 <script>
+  // Theme: the choice is stored; until then the system setting decides (set before paint in Base.astro).
+  const root = document.documentElement;
+  const themeBtn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (t: string) => {
+    root.dataset.theme = t;
+    themeBtn?.setAttribute('aria-pressed', String(t === 'dark'));
+    themeMeta?.setAttribute('content', t === 'dark' ? '#0f1422' : '#f7f4ec');
+  };
+  // a crossfade is not motion, so it runs with reduced motion too
+  const changeTheme = (t: string) => {
+    if (document.startViewTransition) {
+      document.startViewTransition(() => applyTheme(t));
+      return;
+    }
+    root.classList.add('theme-fading');
+    applyTheme(t);
+    setTimeout(() => root.classList.remove('theme-fading'), 600);
+  };
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeBtn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    changeTheme(next);
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let stored = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {}
+    if (!stored) changeTheme(e.matches ? 'dark' : 'light');
+  });
+
+  // Reading progress (scaleX only, so it never triggers layout).
+  const bar = document.querySelector<HTMLElement>('.progress span');
+  if (bar) {
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const max = root.scrollHeight - innerHeight;
+      bar.style.setProperty('--progress', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    queue(); // first read after layout, not during it
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = document.getElementById('site-nav');
   if (toggle && menu) {
@@ -50,16 +119,117 @@ import { nav, profile } from '../data/site';
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgb(247 244 236 / 0.94);
-    backdrop-filter: blur(6px);
+    /* no backdrop blur: the background repaints every frame, and the blur would too */
+    background: var(--header-bg);
     border-bottom: 1px solid var(--rule);
   }
 
   .bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
     min-height: 3.75rem;
+  }
+
+  .brand {
+    position: relative;
+    margin-right: auto;
+    min-width: 0;
+  }
+
+  /* current section, under the name; shown on small screens where the nav is folded away */
+  .crumb {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% - 0.1rem);
+    font: 400 0.72rem / 1 var(--mono);
+    color: var(--ink-soft);
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 0.25rem;
+    transition:
+      opacity 0.3s var(--ease-out),
+      translate 0.3s var(--ease-out);
+  }
+
+  .crumb.show {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out),
+      border-color 0.25s var(--ease-out);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--rule);
+    background: var(--paper-deep);
+  }
+
+  /* light: a crescent moon (switches to dark); dark: the sun */
+  .theme-toggle svg * {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.6s var(--ease-out),
+      opacity 0.4s var(--ease-out);
+  }
+
+  .tt-core {
+    transform: scale(1.5);
+  }
+
+  .tt-bite {
+    transform: translate(-6px, 3px);
+  }
+
+  .tt-rays {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.6);
+  }
+
+  :global([data-theme='dark']) .tt-core {
+    transform: none;
+  }
+
+  :global([data-theme='dark']) .tt-bite {
+    transform: none;
+  }
+
+  :global([data-theme='dark']) .tt-rays {
+    opacity: 1;
+    transform: none;
+  }
+
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    pointer-events: none;
+  }
+
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--cobalt);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--progress, 0));
   }
 
   .wordmark {
@@ -88,9 +258,22 @@ import { nav, profile } from '../data/site';
     display: inline-block;
   }
 
-  nav a:hover {
+  /* an underline that draws in on hover and marks the section being read */
+  nav a:not(.nav-cv) {
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.4rem) / 0 1px no-repeat;
+    transition:
+      background-size 0.4s var(--ease-out),
+      color 0.25s var(--ease-out);
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
     color: var(--cobalt);
-    text-decoration: underline;
+  }
+
+  nav a:not(.nav-cv):hover,
+  nav a[aria-current]:not(.nav-cv) {
+    background-size: 100% 1px;
   }
 
   .nav-cv {
@@ -149,6 +332,19 @@ import { nav, profile } from '../data/site';
       padding: 0.75rem 0;
       font-size: 1.05rem;
       border-bottom: 1px solid var(--rule);
+    }
+
+    nav a:not(.nav-cv) {
+      background: none;
+    }
+
+    .crumb {
+      display: block;
+    }
+
+    .theme-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
     }
 
     .nav-cv {

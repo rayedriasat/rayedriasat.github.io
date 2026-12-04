@@ -1,13 +1,12 @@
 ---
-import { profile, analytics } from '../data/site';
+import { profile } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="wrap row">
     <p>
-      © {year} {profile.name}. Built with Astro, hosted on GitHub Pages.{' '}
-      {analytics.ga4 ? 'Visits are counted with Google Analytics; no ads.' : 'No analytics.'}
+      © {year} {profile.name}. Built with Astro, hosted on GitHub Pages.
     </p>
     <ul>
       <li><a href={profile.github}>GitHub</a></li>

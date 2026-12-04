@@ -11,6 +11,7 @@
 }
 
 :root {
+  color-scheme: light;
   --paper: #f7f4ec;
   --paper-deep: #efeadd;
   --ink: #18213a;
@@ -20,6 +21,12 @@
   --signal: #b4501a;
   --rule: #d8d1c1;
   --grid: rgb(24 33 58 / 0.055);
+  --surface: #fffdf8;
+  --on-accent: #fff;
+  --ok: #2f7d4f;
+  --header-bg: rgb(247 244 236 / 0.95);
+  --glow-core: #4a6cff;
+  --glow: #1f44d6;
 
   --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -37,6 +44,65 @@
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --page: 76rem;
   --measure: 38rem;
+
+  /* motion: one easing family for the whole site */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* 1 = full motion. Reduced motion (also what Windows reports when "Animation effects" is
+     off) sets 0: animations still fade, wipe and draw, but nothing travels or zooms. */
+  --motion: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
+}
+
+/* Dark: the same navy ink, inverted into the page; ivory becomes the text.
+   All pairs keep WCAG AA (body text ≥ 7:1, links ≥ 7:1). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0f1422;
+  --paper-deep: #161d30;
+  --ink: #e9e5d9;
+  --ink-soft: #a9afc2;
+  --cobalt: #8ea7ff;
+  --cobalt-deep: #b4c4ff;
+  --signal: #f08c4e;
+  --rule: #2a3350;
+  --grid: rgb(233 229 217 / 0.05);
+  --surface: #161d30;
+  --on-accent: #0f1422;
+  --ok: #62c08a;
+  --header-bg: rgb(15 20 34 / 0.94);
+  --glow-core: #ffffff;
+  --glow: #a3b7ff;
+}
+
+:root[data-theme='dark'] img {
+  /* photographs and screenshots sit a touch quieter on the dark page */
+  filter: brightness(0.94);
+}
+
+/* Theme change: a soft crossfade (View Transitions), never a flash */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Fallback where View Transitions are missing */
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition:
+    background-color 0.5s var(--ease-in-out),
+    color 0.5s var(--ease-in-out),
+    border-color 0.5s var(--ease-in-out),
+    fill 0.5s var(--ease-in-out),
+    stroke 0.5s var(--ease-in-out) !important;
 }
 
 *,
@@ -108,7 +174,7 @@ p {
 a,
 button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(31 68 214 / 0.15);
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--cobalt) 15%, transparent);
 }
 
 a {
@@ -129,7 +195,53 @@ a:hover {
 }
 
 ::selection {
-  background: rgb(31 68 214 / 0.18);
+  background: color-mix(in srgb, var(--cobalt) 24%, transparent);
+}
+
+/* Text under the pointer catches the light (TextLight.astro sets --mx/--my on lit elements).
+   The spectrum is darker on paper and brighter at night, so it keeps its contrast in both. */
+:root {
+  --lit-0: #1734a8;
+  --lit-1: #2a62dc;
+  --lit-2: #7a3fcf;
+  --lit-3: #b8501c;
+}
+
+:root[data-theme='dark'] {
+  --lit-0: #ffffff;
+  --lit-1: #aee0ff;
+  --lit-2: #c9b3ff;
+  --lit-3: #ffc7a2;
+}
+
+.text-lit [data-lit-on] {
+  background-image: radial-gradient(
+    circle 180px at var(--mx) var(--my),
+    var(--lit-0) 0,
+    var(--lit-1) 13%,
+    var(--lit-2) 34%,
+    var(--lit-3) 56%,
+    currentColor 82%
+  );
+  background-color: currentColor;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* children with a colour of their own keep it unless they are lit themselves */
+.text-lit [data-lit-on] [data-unlit],
+.text-lit [data-lit-on] [data-lit]:not([data-lit-on]),
+.text-lit [data-lit-on]::selection,
+.text-lit [data-lit-on] *::selection {
+  -webkit-text-fill-color: currentColor;
+}
+
+@media print {
+  .text-lit [data-lit-on] {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 .mono {
@@ -282,7 +394,11 @@ h2 + .lede {
   text-decoration: none;
   font-weight: 500;
   border-radius: 2px;
-  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+  transition:
+    background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    transform 0.25s var(--ease-out);
 }
 
 .action:hover {
@@ -297,7 +413,7 @@ h2 + .lede {
 .action.primary {
   background: var(--cobalt);
   border-color: var(--cobalt);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .action.primary:hover {
@@ -331,14 +447,92 @@ h2 + .lede {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Reveal on scroll (Reveal.astro marks the elements): content fades in from the side it
+   belongs to as it enters the viewport. Same in every browser; it plays once. */
+.reveal-on [data-reveal]:not(.in) {
+  opacity: 0;
+}
+
+.reveal-on [data-reveal].in {
+  animation: 0.95s var(--ease-out) backwards;
+  animation-delay: calc(var(--ri, 0) * 90ms);
+}
+
+.reveal-on [data-reveal='up'].in {
+  animation-name: reveal-up;
+}
+
+.reveal-on [data-reveal='left'].in {
+  animation-name: reveal-left;
+}
+
+.reveal-on [data-reveal='right'].in {
+  animation-name: reveal-right;
+}
+
+.reveal-on [data-reveal='scale'].in {
+  animation-name: reveal-scale;
+}
+
+/* section rules draw from the margin */
+.reveal-on .entry[data-rule] {
+  position: relative;
+  border-top-color: transparent;
+}
+
+.reveal-on .entry[data-rule]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 1.2s var(--ease-out);
+}
+
+.reveal-on .entry[data-rule].in::before {
+  transform: none;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 calc(28px * var(--motion));
   }
+}
+
+@keyframes reveal-left {
+  from {
+    opacity: 0;
+    translate: calc(-40px * var(--motion)) 0;
+  }
+}
+
+@keyframes reveal-right {
+  from {
+    opacity: 0;
+    translate: calc(40px * var(--motion)) 0;
+  }
+}
+
+@keyframes reveal-scale {
+  from {
+    opacity: 0;
+    scale: calc(1 - 0.05 * var(--motion));
+  }
+}
+
+/* page-load entrance for the first screen of inner pages */
+.load-in {
+  animation: reveal-up 0.9s var(--ease-out) backwards;
+  animation-delay: calc(0.08s + var(--d, 0) * 90ms);
+}
+
+.js:not(.fonts-ready) .load-in {
+  animation-play-state: paused;
 }
 
 @media print {

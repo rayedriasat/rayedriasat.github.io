@@ -5,7 +5,7 @@ export const profile = {
   name: 'Rayed Riasat Rabbi',
   role: 'Computer Science undergraduate, North South University',
   location: 'Dhaka, Bangladesh',
-  email: 'rayedriasat@gmail.com',
+  email: 'rayed.rabbi@northsouth.edu',
   github: 'https://github.com/rayedriasat',
   linkedin: 'https://www.linkedin.com/in/rayed-riasat-rabbi/',
   site: 'https://rayedriasat.github.io',

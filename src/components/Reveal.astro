@@ -1,0 +1,59 @@
+---
+// Marks content to fade in as it scrolls into view (styles in global.css).
+// Margin notes come in from the left, figures and side panels from the right, the rest rises.
+// Anything already on screen when the script runs is left alone, so nothing blinks.
+---
+
+<script>
+  const GROUPS = '.news, .strengths, .demos, .awards, .skills, .photos, .certs, .prose, .evidence, .links, .interest-list';
+  const RIGHT = '.figure, .hero-figure, .ri-side, .photos > *';
+
+  // Set up after the first frame is on screen, so it never delays the first paint.
+  const init = () => {
+    const root = document.documentElement;
+    const vh = innerHeight;
+    const offscreen = (el: Element) => el.getBoundingClientRect().top > vh * 0.92;
+    const items: Element[] = [];
+    const mark = (el: Element, dir: string) => {
+      if (!offscreen(el)) return;
+      (el as HTMLElement).dataset.reveal = dir;
+      items.push(el);
+    };
+    const dirFor = (el: Element) => (el.matches(RIGHT) ? 'right' : el.matches('.ri-head') ? 'scale' : 'up');
+
+    for (const entry of document.querySelectorAll('.entry')) {
+      if (offscreen(entry)) {
+        (entry as HTMLElement).dataset.rule = '';
+        items.push(entry);
+      }
+      const note = entry.querySelector(':scope > .note');
+      if (note) mark(note, 'left');
+      const body = entry.querySelector(':scope > .body');
+      if (!body) continue;
+      for (const child of body.children) {
+        if (child.matches('.entry') || child.querySelector('.entry')) continue;
+        if (child.matches(GROUPS)) for (const c of child.children) mark(c, dirFor(c));
+        else mark(child, dirFor(child));
+      }
+    }
+    // the main figure on inner pages sits outside an entry
+    for (const fig of document.querySelectorAll('.hero-figure')) mark(fig, 'right');
+
+    root.classList.add('reveal-on');
+    const io = new IntersectionObserver(
+      (entries) => {
+        // whatever arrives together is staggered in reading order
+        const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+        arriving.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        arriving.forEach((el, i) => {
+          (el as HTMLElement).style.setProperty('--ri', String(Math.min(i, 6)));
+          el.classList.add('in');
+          io.unobserve(el);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+    for (const el of items) io.observe(el);
+  };
+  if ('IntersectionObserver' in window) requestAnimationFrame(() => setTimeout(init, 0));
+</script>

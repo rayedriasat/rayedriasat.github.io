@@ -1,0 +1,216 @@
+---
+// Where am I on the page: a slim index on the right edge (wide screens) whose active mark fills
+// as the section is read; it also marks the section in the header nav and, on phones, names it
+// under the wordmark.
+const items = [
+  { id: 'news', label: 'Recent' },
+  { id: 'research', label: 'Research' },
+  { id: 'papers', label: 'Papers', sub: true },
+  { id: 'engineering', label: 'Engineering' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'demos', label: 'Live demos', sub: true },
+  { id: 'more-projects', label: 'More builds', sub: true },
+  { id: 'about', label: 'About' },
+  { id: 'education', label: 'Education', sub: true },
+  { id: 'certificates', label: 'Certificates', sub: true },
+  { id: 'skills', label: 'Skills', sub: true },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<nav class="rail" aria-label="On this page" data-rail>
+  <ol>
+    {
+      items.map((it) => (
+        <li class:list={{ sub: it.sub }}>
+          <a href={`#${it.id}`} data-id={it.id}>
+            <span class="label">{it.label}</span>
+            <span class="tick" aria-hidden="true">
+              <i />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-rail]');
+  if (rail) {
+    let parent = '';
+    const items = [...rail.querySelectorAll<HTMLAnchorElement>('a[data-id]')]
+      .map((a) => {
+        if (!a.parentElement!.classList.contains('sub')) parent = a.dataset.id!;
+        return { a, el: document.getElementById(a.dataset.id!), parent, label: a.textContent!.trim() };
+      })
+      .filter((it): it is typeof it & { el: HTMLElement } => !!it.el);
+    const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('#site-nav a')];
+    const crumb = document.querySelector<HTMLElement>('.crumb');
+    let current: (typeof items)[number] | null = null;
+    let crumbTimer = 0;
+    let queued = false;
+
+    const update = () => {
+      queued = false;
+      const line = innerHeight * 0.35;
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let active: (typeof items)[number] | null = null;
+      let progress = 0;
+      // the deepest section containing the reading line wins (subsections are listed after their parent)
+      for (const it of items) {
+        const r = it.el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) {
+          active = it;
+          progress = (line - r.top) / r.height;
+        }
+      }
+      if (atEnd) {
+        active = items[items.length - 1];
+        progress = 1;
+      }
+      const index = active ? items.indexOf(active) : -1;
+      items.forEach((it, i) => it.a.classList.toggle('passed', i < index));
+      rail.classList.toggle('shown', !!active);
+      if (active) active.a.style.setProperty('--fill', progress.toFixed(3));
+      if (active === current) return;
+
+      current?.a.removeAttribute('aria-current');
+      active?.a.setAttribute('aria-current', 'location');
+      const href = active ? `/#${active.parent}` : '/';
+      for (const a of navLinks) {
+        if (a.getAttribute('href') === href) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+      if (crumb) {
+        crumb.classList.remove('show');
+        clearTimeout(crumbTimer);
+        const text = active?.label ?? '';
+        crumbTimer = window.setTimeout(() => {
+          crumb.textContent = text;
+          crumb.classList.toggle('show', !!text);
+        }, 200);
+      }
+      current = active;
+    };
+
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    queue();
+  }
+</script>
+
+<style>
+  .rail {
+    display: none;
+    position: fixed;
+    right: clamp(0.75rem, 1.6vw, 1.75rem);
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 9;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  @media (min-width: 1360px) {
+    .rail {
+      display: block;
+    }
+  }
+
+  .rail.shown,
+  .rail:focus-within {
+    opacity: 1;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    min-height: 1.5rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font: 400 0.78rem / 1 var(--mono);
+  }
+
+  .label {
+    padding: 0.2rem 0.4rem;
+    background: var(--paper);
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0.4rem 0;
+    transition:
+      opacity 0.3s var(--ease-out),
+      translate 0.3s var(--ease-out);
+  }
+
+  .rail:hover .label,
+  .rail:focus-within .label {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  a:hover,
+  a[aria-current] {
+    color: var(--ink);
+  }
+
+  .tick {
+    position: relative;
+    width: 14px;
+    height: 2px;
+    background: var(--rule);
+    transition:
+      width 0.45s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+
+  .sub .tick {
+    width: 8px;
+  }
+
+  .passed .tick {
+    background: color-mix(in srgb, var(--cobalt) 55%, transparent);
+  }
+
+  a:hover .tick {
+    background: var(--ink-soft);
+  }
+
+  a[aria-current] .tick {
+    width: 30px;
+    background: var(--rule);
+  }
+
+  /* how much of the current section has been read */
+  .tick i {
+    position: absolute;
+    inset: 0;
+    background: var(--cobalt);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  a[aria-current] .tick i {
+    transform: scaleX(var(--fill, 0));
+  }
+
+  @media print {
+    .rail {
+      display: none;
+    }
+  }
+</style>
