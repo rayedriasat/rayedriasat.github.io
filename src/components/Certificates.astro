@@ -1,0 +1,325 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import aiSociety from '../assets/certificates/ai-and-society.jpg';
+import cs50 from '../assets/certificates/cs50x.jpg';
+import supervisedMl from '../assets/certificates/supervised-ml.jpg';
+import apmee from '../assets/certificates/apmee-presentation.jpg';
+import idm from '../assets/certificates/idm-2023.jpg';
+import junior from '../assets/certificates/nsu-junior-contest-2024.jpg';
+
+const certs = [
+  {
+    src: aiSociety,
+    title: 'AI and Society',
+    issuer: 'Short course led by Prof. Mor Naaman, Cornell Tech. NSU ECE and NSU ACM Student Chapter, 2026.',
+    alt: 'Certificate of participation for Rayed Riasat Rabbi in the three-day short course AI and Society, held 30 September to 2 October 2026 and led by Prof. Mor Naaman of Cornell Tech.',
+  },
+  {
+    src: cs50,
+    title: 'CS50x',
+    issuer: 'Harvard University, 2025. Ten problem sets and a final project.',
+    alt: 'CS50 certificate congratulating Rayed Riasat Rabbi on completing CS50x, signed by David J. Malan of Harvard University, 2025.',
+    verify: 'https://cs50.harvard.edu/certificates/e34a2ad2-10c6-4dba-b480-3309c36df920',
+  },
+  {
+    src: supervisedMl,
+    title: 'Supervised Machine Learning',
+    issuer: 'DeepLearning.AI and Stanford Online, via Coursera, 2025.',
+    alt: 'Coursera course certificate for Rayed Riasat Rabbi in Supervised Machine Learning: Regression and Classification, from DeepLearning.AI and Stanford Online, signed by Andrew Ng.',
+    verify: 'https://coursera.org/verify/CABAIJ27871G',
+  },
+  {
+    src: apmee,
+    title: 'APMEE 2025 paper presentation',
+    issuer: 'Institution of Engineers, Bangladesh, December 2025. The ScholarMate paper.',
+    alt: 'Certificate of presentation from the 6th Annual Paper Meet of the Institution of Engineers, Bangladesh, 13 to 14 December 2025, for the ScholarMate paper by Rayed Riasat Rabbi, Jawadul Karim Tanzim, Barshon Basak and Mezbah Uddin Ahmed.',
+  },
+  {
+    src: junior,
+    title: 'Intra NSU Junior Programming Contest',
+    issuer: 'NSU Problem Solvers, 2024. Participation.',
+    alt: 'Certificate of participation for Rayed Riasat Rabbi in the Intra NSU Junior Programming Contest 2024, organised by NSU Problem Solvers.',
+  },
+  {
+    src: idm,
+    title: 'International Day of Mathematics contest',
+    issuer: 'NSU Department of Mathematics and Physics, 2023. Participation.',
+    alt: 'Certificate of participation for Rayed Riasat Rabbi in the mathematics contest of the International Day of Mathematics 2023 at North South University.',
+  },
+];
+
+const items = await Promise.all(
+  certs.map(async (c) => ({ ...c, full: (await getImage({ src: c.src, width: 1600, format: 'webp' })).src })),
+);
+---
+
+<ul class="certs">
+  {
+    items.map((c) => (
+      <li>
+        <button
+          type="button"
+          class="cert"
+          data-full={c.full}
+          data-title={c.title}
+          data-issuer={c.issuer}
+          data-alt={c.alt}
+          data-verify={c.verify ?? ''}
+          aria-haspopup="dialog"
+        >
+          <span class="frame">
+            <Picture src={c.src} formats={['avif', 'webp']} widths={[320, 560]} sizes="(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 20rem" alt="" loading="lazy" />
+            <span class="zoom">
+              <Icon name="expand" size={16} />
+            </span>
+          </span>
+          <span class="cert-title">{c.title}</span>
+          <span class="visually-hidden">, open certificate</span>
+        </button>
+        <p class="issuer">{c.issuer}</p>
+        {c.verify && (
+          <a class="verify" href={c.verify}>
+            <Icon name="check" size={14} /> Verify<span class="visually-hidden"> the {c.title} certificate</span>
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<dialog class="lightbox" aria-labelledby="lightbox-title">
+  <div class="lb-inner">
+    <div class="lb-head">
+      <div>
+        <h3 id="lightbox-title"></h3>
+        <p class="lb-issuer"></p>
+      </div>
+      <button type="button" class="lb-close" data-close>
+        <Icon name="close" size={20} /><span class="visually-hidden">Close certificate</span>
+      </button>
+    </div>
+    <img class="lb-img" alt="" width="1600" height="1130" decoding="async" />
+    <a class="lb-verify verify" href="#" hidden><Icon name="check" size={14} /> Verify this certificate</a>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog) {
+    const img = dialog.querySelector<HTMLImageElement>('.lb-img')!;
+    const title = dialog.querySelector('#lightbox-title')!;
+    const issuer = dialog.querySelector('.lb-issuer')!;
+    const verify = dialog.querySelector<HTMLAnchorElement>('.lb-verify')!;
+    let opener: HTMLElement | null = null;
+
+    document.querySelectorAll<HTMLButtonElement>('.cert').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        opener = btn;
+        img.src = d.full!;
+        img.alt = d.alt!;
+        title.textContent = d.title!;
+        issuer.textContent = d.issuer!;
+        verify.hidden = !d.verify;
+        if (d.verify) verify.href = d.verify;
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    // a click on the backdrop (the dialog element itself) closes it
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>
+
+<style>
+  .certs {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .cert {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: var(--ink);
+    font: inherit;
+    cursor: zoom-in;
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 1600 / 1130;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .zoom {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .cert:hover .frame,
+  .cert:focus-visible .frame {
+    border-color: var(--ink-soft);
+    box-shadow: 0 10px 24px -18px rgb(24 33 58 / 0.55);
+  }
+
+  .cert:hover .frame :global(img) {
+    transform: scale(1.03);
+  }
+
+  .cert:hover .zoom,
+  .cert:focus-visible .zoom {
+    opacity: 1;
+  }
+
+  .cert-title {
+    display: block;
+    margin-top: 0.8rem;
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    font-variation-settings: 'opsz' 24;
+    line-height: 1.25;
+  }
+
+  .issuer {
+    margin: 0.25rem 0 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .verify {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    min-height: 2.75rem;
+  }
+
+  .lightbox {
+    width: min(64rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    overscroll-behavior: contain;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(24 33 58 / 0.72);
+  }
+
+  .lb-inner {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .lb-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .lb-head h3 {
+    font-size: var(--step-2);
+  }
+
+  .lb-issuer {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .lb-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border: 1px solid var(--rule);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .lb-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .lb-img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 14rem);
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--rule);
+  }
+
+  .lb-verify {
+    margin-top: 0.5rem;
+  }
+
+  .lb-verify[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] {
+      animation: lb-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .certs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .certs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

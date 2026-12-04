@@ -1,0 +1,42 @@
+---
+// Google Analytics 4 (the same property also tags /rds2simulator/; filter reports by page path).
+// Enhanced measurement (on by default in GA4) already records
+// page views, scrolls, outbound clicks (demos, GitHub, LinkedIn) and PDF downloads (the CV).
+// This adds one event GA4 does not record on its own: clicks on "mailto:" links.
+import { analytics } from '../data/site';
+const id = analytics.ga4;
+// EEA, UK and Switzerland: no analytics cookies without consent, so GA4 sends cookieless pings there.
+const consentRegions = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
+---
+
+{
+  id && (
+    <>
+      <script is:inline define:vars={{ id, consentRegions }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        const ads = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+        gtag('consent', 'default', { ...ads, analytics_storage: 'denied', region: consentRegions });
+        gtag('consent', 'default', { ...ads, analytics_storage: 'granted' });
+        gtag('js', new Date());
+        gtag('config', id);
+        // gtag.js (~150 KB) is fetched only after the page has loaded, so it never delays first paint.
+        // Calls made before then wait in dataLayer and are sent when it arrives.
+        const load = () => {
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+          document.head.append(s);
+        };
+        if (document.readyState === 'complete') load();
+        else addEventListener('load', () => (window.requestIdleCallback || setTimeout)(load), { once: true });
+        document.addEventListener('click', (e) => {
+          const a = e.target instanceof Element && e.target.closest('a[href^="mailto:"]');
+          if (a) gtag('event', 'contact_email', { link_location: a.closest('[id]')?.id || 'page' });
+        });
+      </script>
+    </>
+  )
+}

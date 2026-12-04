@@ -1,0 +1,1316 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SignalPath from '../components/SignalPath.astro';
+import Glyph from '../components/Glyph.astro';
+import Icon from '../components/Icon.astro';
+import ProjectFeature from '../components/ProjectFeature.astro';
+import Certificates from '../components/Certificates.astro';
+import { profile, research, news, demos, strengths, moreProjects, education, recognition, skills } from '../data/site';
+import portrait from '../assets/photos/portrait.jpg';
+import trophy from '../assets/photos/apmee-trophy.jpg';
+import team from '../assets/photos/apmee-team-faculty.jpg';
+import luminaShot from '../assets/projects/lumina-player.jpg';
+import lpxShot from '../assets/projects/lpx-app.jpg';
+import rds2Shot from '../assets/demos/rds2-simulator.jpg';
+import pytorchShot from '../assets/demos/pytorch-reader.jpg';
+import nsudcShot from '../assets/demos/nsudc-recruitment.jpg';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const shots = { lumina: luminaShot, lpx: lpxShot, rds2: rds2Shot, pytorch: pytorchShot, nsudc: nsudcShot };
+const cv = '/files/Rayed_Riasat_Rabbi_CV.pdf';
+---
+
+<Base
+  title="Rayed Riasat Rabbi: machine learning research and engineering"
+  description={profile.description}
+>
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <h1 id="hero-title" class="enter" style="--d: 0">Rayed Riasat Rabbi</h1>
+        <p class="affil enter" style="--d: 1">
+          <Icon name="pin" size={16} /> Computer Science and Engineering, North South University, Dhaka
+        </p>
+        <p class="statement enter" style="--d: 2">
+          I study whether AI models are as reliable as their evaluations claim, and how to make them cheaper to run.
+        </p>
+        <p class="hero-lede enter" style="--d: 3">
+          Senior undergraduate and lead author of a vision-language evaluation paper now under review, with ongoing research on
+          speech transformers, concept erasure and diffusion language models. I also ship complete software, from offline-first
+          apps to a compressed speech translator running on a 4 GB laptop GPU.
+        </p>
+        <p class="seeking enter" style="--d: 4">
+          <span class="dot" aria-hidden="true"></span>Looking for funded MSc and PhD positions in machine learning.
+        </p>
+        <div class="actions enter" style="--d: 5">
+          <a class="action primary" href={`mailto:${profile.email}`}><Icon name="mail" /> Email me</a>
+          <a class="action" href={cv}><Icon name="file" /> CV (PDF)</a>
+          <a class="brand-link" href={profile.github}><Icon name="github" size={20} /> GitHub</a>
+          <a class="brand-link" href={profile.linkedin}><Icon name="linkedin" size={20} /> LinkedIn</a>
+        </div>
+      </div>
+      <div class="hero-photo enter" style="--d: 1">
+        <Picture
+          src={portrait}
+          formats={['avif', 'webp']}
+          widths={[280, 420, 626]}
+          sizes="(max-width: 720px) 7.5rem, (max-width: 1000px) 15rem, 22rem"
+          alt="Rayed Riasat Rabbi, smiling, in a white shirt against a brick and carved-wood wall."
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+
+    <ul class="facts enter" style="--d: 6" aria-label="At a glance">
+      <li>
+        <Icon name="grade" />
+        <span><strong>CGPA 3.83 / 4.00</strong> on the official transcript</span>
+      </li>
+      <li>
+        <Icon name="cap" />
+        <span><strong>100% merit-based scholarship</strong> at North South University</span>
+      </li>
+      <li>
+        <Icon name="code" />
+        <span><strong>ICPC Asia Dhaka Regionalist</strong> in 2025, <a href={profile.icpc}>qualified again for 2026</a></span>
+      </li>
+      <li>
+        <Icon name="medal" />
+        <span><strong>Best Session Performer</strong> at the IEB Annual Paper Meet 2025</span>
+      </li>
+    </ul>
+
+    <SignalPath />
+  </section>
+
+  <section class="wrap" id="news" aria-labelledby="news-title">
+    <div class="entry compact">
+      <div class="note mono">
+        <p>Updated December 2026</p>
+      </div>
+      <div class="body">
+        <h2 id="news-title">Recent</h2>
+        <ol class="news">
+          {
+            news.map((n) => (
+              <li>
+                <span class="mono when">{n.when}</span>
+                <span>{n.href ? <a href={n.href}>{n.text}</a> : n.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="research" aria-labelledby="research-title">
+    <div class="entry section-head">
+      <div class="note">
+        <p>
+          Code and manuscripts for unpublished work stay private until review ends. I am glad to walk prospective supervisors
+          through the details.
+        </p>
+      </div>
+      <div class="body">
+        <h2 id="research-title">Research</h2>
+        <p class="lede">
+          Most of my work is on vision-language and speech models. I keep asking two questions: does a model do what its
+          evaluation says it does, and how can it run on less without hiding the cost?
+        </p>
+      </div>
+    </div>
+
+    <div class="entry compact" id="papers" aria-labelledby="papers-title">
+      <div class="note mono">
+        <p>Titles of manuscripts under double-blind review are withheld until the decision.</p>
+      </div>
+      <div class="body">
+        <h3 class="sub" id="papers-title">Papers and presentations</h3>
+        <ol class="news papers">
+          <li>
+            <span class="mono when">2026</span>
+            <span>
+              <strong>Under review.</strong> Lead-author manuscript testing whether training-free hallucination fixes make
+              vision-language models more grounded or only quieter. Double-blind review at a major ML conference.
+            </span>
+          </li>
+          <li>
+            <span class="mono when">2026</span>
+            <span>
+              <strong>In preparation.</strong> Manuscript on silence and padding inside Whisper-family speech-recognition
+              models, with a training-free inference method.
+            </span>
+          </li>
+          <li>
+            <span class="mono when">2025</span>
+            <span>
+              <strong>Presented.</strong> <span class="me">R. R. Rabbi</span>, J. K. Tanzim, B. Basak, M. U. Ahmed.{' '}
+              “<a href="/projects/scholarmate/">ScholarMate: An Offline-First Cross-Platform AI Research Workspace with Real-Time
+              Collaboration</a>.” 6th Annual Paper Meet (APMEE), Electrical Engineering Division, Institution of Engineers,
+              Bangladesh, December 2025. Best Session Performer award.
+            </span>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    {
+      research.map((r) => (
+        <article class="entry research-item">
+          <div class="note">
+            <p class:list={['status', r.status === 'Completed' ? 'done' : r.status === 'Under review' ? 'review' : 'active']}>
+              <span class="dot" aria-hidden="true" />
+              {r.status}
+            </p>
+            <p class="mono">{r.period}</p>
+            <p class="mono">{r.role}</p>
+          </div>
+          <div class="body ri-grid">
+            <div class="ri-head">
+              <Glyph kind={r.glyph} />
+              <h3>{r.title}</h3>
+            </div>
+            <div class="ri-main">
+              <p class="question">{r.question}</p>
+              <p class="ri-body">{r.body}</p>
+              {r.link && (
+                <a class="action ri-link" href={r.link.href}>
+                  {r.link.label}
+                </a>
+              )}
+            </div>
+            <dl class="ri-side">
+              <div>
+                <dt>Context</dt>
+                <dd>{r.context}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{r.statusNote}</dd>
+              </div>
+              <div>
+                <dt>Methods and tools</dt>
+                <dd>{r.methods.join(', ')}</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wrap" id="engineering" aria-labelledby="engineering-title">
+    <div class="entry">
+      <div class="note mono">
+        <p>Each strength links to the work that shows it.</p>
+      </div>
+      <div class="body">
+        <h2 id="engineering-title">How I build software</h2>
+        <p class="lede">
+          I like systems with a hard constraint: no server, no network, 4 GB of GPU memory, or a result that has to survive
+          a rerun. The constraint usually decides the architecture.
+        </p>
+        <ul class="strengths">
+          {
+            strengths.map((s) => (
+              <li>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+                <p class="see mono">
+                  {s.evidence.map((e, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={e.href}>{e.label}</a>
+                    </>
+                  ))}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="projects" aria-labelledby="projects-title">
+    <div class="entry section-head">
+      <div class="note mono">
+        <p>Team and upstream work is marked on every project.</p>
+      </div>
+      <div class="body">
+        <h2 id="projects-title">Selected projects</h2>
+        <p class="lede">
+          Four case studies and two smaller builds. Each one says what I built myself, what the team built, and where the
+          numbers come from.
+        </p>
+      </div>
+    </div>
+    {projects.map((p) => <ProjectFeature project={p} />)}
+
+    <div class="entry" id="demos" aria-labelledby="demos-title">
+      <div class="note mono">
+        <p>Static apps on GitHub Pages. They run entirely in your browser; nothing to install.</p>
+      </div>
+      <div class="body">
+        <h3 class="sub" id="demos-title">Try them live</h3>
+        <ul class="demos">
+          {
+            demos.map((d) => (
+              <li class="demo">
+                <a class="shot" href={d.url} tabindex="-1" aria-hidden="true">
+                  <Picture
+                    src={shots[d.image]}
+                    formats={['avif', 'webp']}
+                    widths={[360, 640]}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 22rem"
+                    alt=""
+                    loading="lazy"
+                  />
+                </a>
+                <h4>
+                  <a href={d.url}>
+                    {d.title}
+                    <span class="visually-hidden"> (live demo)</span>
+                  </a>
+                </h4>
+                <p class="what">{d.what}</p>
+                <p class="mono role">{d.role}</p>
+                <p class="demo-links">
+                  <a href={d.url}>
+                    <Icon name="screen" size={16} /> Open demo<span class="visually-hidden"> of {d.title}</span>
+                  </a>
+                  <a href={d.repo}>
+                    <Icon name="github" size={16} /> Source<span class="visually-hidden"> of {d.title}</span>
+                  </a>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="entry" id="more-projects">
+      <div class="note mono">
+        <p>Smaller tools and coursework.</p>
+      </div>
+      <div class="body">
+        <h3 class="sub">More engineering</h3>
+        <div class="table-wrap">
+          <table class="more-table">
+            <thead>
+              <tr>
+                <th scope="col">Project</th>
+                <th scope="col">What it does</th>
+                <th scope="col">My part</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                moreProjects.map((m) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={m.repo}>{m.title}</a>
+                      {m.demo && (
+                        <>
+                          <br />
+                          <a class="mono" href={m.demo}>
+                            Live demo<span class="visually-hidden"> of {m.title}</span>
+                          </a>
+                        </>
+                      )}
+                    </th>
+                    <td>
+                      {m.what}
+                      <span class="mono stackline">{m.stack}</span>
+                    </td>
+                    <td><span class="cell-label">My part: </span>{m.role}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="about" aria-labelledby="about-title">
+    <div class="entry">
+      <div class="note">
+        <p class="mono">Research interests</p>
+        <ul class="interest-list">
+          <li>Multimodal reliability and evaluation</li>
+          <li>Interpretability and model editing</li>
+          <li>Efficient inference and compression</li>
+          <li>Speech and language models</li>
+        </ul>
+      </div>
+      <div class="body">
+        <h2 id="about-title">About</h2>
+        <div class="prose bio">
+          <p>
+            I’m a senior Computer Science and Engineering undergraduate at North South University in Dhaka, studying on a 100%
+            merit-based scholarship, with a CGPA of 3.83 out of 4.00 on my latest official transcript.
+          </p>
+          <p>
+            In research, I lead a study as first author that is now under review, and I work on three more projects across
+            vision-language models, speech transformers and diffusion language models, one of them supervised research with
+            Dr. Shafin Rahman. The thread through all of them is measurement: controlled baselines, independent reproductions and
+            results that someone else can rerun.
+          </p>
+          <p>
+            In engineering, I led the team that built ScholarMate, an offline-first research workspace that won Best Session
+            Performer at the IEB Annual Paper Meet, and later mentored two student teams continuing it. Competitive programming,
+            as an ICPC Asia Dhaka Regionalist, taught me to think about correctness and cost before I write code.
+          </p>
+          <p>
+            I’m looking for funded MSc and PhD positions in machine learning, especially in groups working on multimodal
+            reliability, interpretability and model editing, or efficient inference. I’m also open to research assistant roles.
+            Email is the fastest way to reach me, and my <a href={cv}>CV is here as a PDF</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="entry" id="education" aria-labelledby="education-title">
+      <div class="note mono">
+        <p>{education.period}</p>
+        <p>{education.cgpaNote}</p>
+      </div>
+      <div class="body">
+        <h2 id="education-title">Education and recognition</h2>
+        <div class="edu">
+          <div>
+            <h3>{education.school}</h3>
+            <p>{education.degree}</p>
+            <p class="cgpa"><span class="figure-num">{education.cgpa}</span> <span class="mono">CGPA</span></p>
+            <p class="standing">{education.standing}</p>
+            <p class="mono course-label">Selected coursework, all graded A</p>
+            <p class="courses">{education.coursework.join(', ')}.</p>
+          </div>
+          <div>
+            <h3>Recognition</h3>
+            <ul class="awards">
+              {
+                recognition.map((r) => (
+                  <li>
+                    <span class="mono yr">{r.year}</span>
+                    <span>
+                      <strong>{r.title}</strong>. {r.detail}
+                      {r.href && (
+                        <>
+                          {' '}
+                          (<a href={r.href}>ICPC profile</a>)
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="photos">
+          <figure>
+            <Picture
+              src={trophy}
+              formats={['avif', 'webp']}
+              widths={[320, 520, 760]}
+              sizes="(max-width: 640px) 92vw, 18rem"
+              alt="The Best Session Performer trophy from the 6th Annual Paper Meet, Electrical Engineering Division, Institution of Engineers, Bangladesh, held up outdoors on campus."
+              loading="lazy"
+            />
+            <figcaption>Best Session Performer, APMEE 2025.</figcaption>
+          </figure>
+          <figure>
+            <Picture
+              src={team}
+              formats={['avif', 'webp']}
+              widths={[480, 760, 1050]}
+              sizes="(max-width: 640px) 92vw, 40rem"
+              alt="Five people standing together in an office. The second from left is a faculty member; the others are students, one holding the trophy and another a certificate of presentation."
+              loading="lazy"
+            />
+            <figcaption>The ScholarMate team with Dr. Shafin Rahman (second from left) after the award.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="entry" id="certificates" aria-labelledby="certificates-title">
+      <div class="note mono">
+        <p>Select a certificate to see it full size. Online course certificates link to the issuer’s verification page.</p>
+      </div>
+      <div class="body">
+        <h2 id="certificates-title">Certificates</h2>
+        <Certificates />
+      </div>
+    </div>
+
+    <div class="entry" id="skills" aria-labelledby="skills-title">
+      <div class="note mono">
+        <p>Grouped by where I have used them in projects. Familiarity varies; no ratings.</p>
+      </div>
+      <div class="body">
+        <h2 id="skills-title">Technical skills</h2>
+        <dl class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <dt>{s.group}</dt>
+                <dd>{s.items.join(', ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="contact" aria-labelledby="contact-title">
+    <div class="entry contact">
+      <div class="note mono">
+        <p>Email is the most reliable way to reach me.</p>
+      </div>
+      <div class="body">
+        <h2 id="contact-title">Contact</h2>
+        <p class="email"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <dl class="channels">
+          <div><dt>LinkedIn</dt><dd><a href={profile.linkedin}>linkedin.com/in/rayed-riasat-rabbi</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href={profile.github}>github.com/rayedriasat</a></dd></div>
+          <div><dt>CV</dt><dd><a href={cv}>Rayed_Riasat_Rabbi_CV.pdf</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 27vw, 22rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-top: clamp(2.5rem, 6vw, 4.75rem);
+  }
+
+  h1 {
+    margin-bottom: 0.7rem;
+  }
+
+  .affil {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .affil :global(.icon) {
+    color: var(--signal);
+  }
+
+  .statement {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 1.05rem + 1.25vw, 2.05rem);
+    font-variation-settings: 'opsz' 40;
+    line-height: 1.26;
+    letter-spacing: -0.01em;
+    max-width: 29ch;
+    margin: clamp(1.4rem, 3vw, 2rem) 0 1rem;
+    text-wrap: balance;
+  }
+
+  .hero-lede {
+    color: var(--ink-soft);
+    max-width: 40rem;
+    font-size: 1.04rem;
+  }
+
+  .seeking {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    margin: 1.25rem 0 0;
+  }
+
+  .seeking .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #2f7d4f;
+    box-shadow: 0 0 0 4px rgb(47 125 79 / 0.16);
+    flex: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    margin-top: 1.75rem;
+  }
+
+  .actions .action + .action {
+    margin-left: -0.6rem;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .brand-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .hero-photo {
+    position: relative;
+    margin: 0.4rem 0.9rem 0.9rem 0;
+  }
+
+  /* a mounted plate: a hairline frame offset behind the photograph */
+  .hero-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0.9rem -0.9rem -0.9rem 0.9rem;
+    border: 1px solid rgb(24 33 58 / 0.35);
+  }
+
+  .hero-photo :global(img) {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 626 / 782;
+    object-fit: cover;
+    background: #b8643c;
+  }
+
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 3.75rem) 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem clamp(1.25rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--ink);
+  }
+
+  .facts li {
+    display: flex;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .hero :global(.signal) {
+    margin-top: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .facts :global(.icon) {
+    color: var(--cobalt);
+    margin-top: 0.1rem;
+  }
+
+  .facts strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enter {
+      /* short on purpose: all hero text is readable within ~0.5 s */
+      animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--d, 0) * 35ms);
+    }
+
+    .hero-photo.enter {
+      animation: plate 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both;
+    }
+
+    .hero-photo.enter :global(img) {
+      animation: settle 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes plate {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 -1rem -1rem 0);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: scale(1.08);
+    }
+  }
+
+  /* Recent */
+  .compact {
+    padding-block: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .news {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    max-width: 46rem;
+  }
+
+  .news li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .news li:first-child {
+    border-top: 1px solid var(--rule);
+  }
+
+  .news a {
+    color: var(--ink);
+    text-decoration-color: rgb(31 68 214 / 0.5);
+  }
+
+  .news a:hover {
+    color: var(--cobalt);
+  }
+
+  .when {
+    color: var(--signal);
+    padding-top: 0.15rem;
+  }
+
+  .papers {
+    margin-top: 0;
+  }
+
+  .papers .me {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Research */
+  .research-item {
+    padding-block: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.12rem 0.65rem 0.12rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .status .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .status.review .dot {
+    background: var(--cobalt);
+  }
+
+  .status.done .dot {
+    background: #2f7d4f;
+  }
+
+  .ri-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .ri-head :global(.glyph) {
+    width: 3.5rem;
+    height: auto;
+    flex: none;
+  }
+
+  .ri-head h3 {
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 36;
+  }
+
+  .question {
+    font-family: var(--serif);
+    font-size: 1.22rem;
+    font-variation-settings: 'opsz' 24;
+    line-height: 1.4;
+    max-width: 36rem;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .ri-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .ri-head {
+    grid-column: 1 / -1;
+  }
+
+  .ri-side {
+    margin: 1.1rem 0 0;
+    align-self: start;
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(1.25rem, 2.5vw, 2rem);
+    font-size: 0.92rem;
+  }
+
+  .ri-side div + div {
+    margin-top: 0.85rem;
+  }
+
+  .ri-side dt {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .ri-side dd {
+    margin: 0.15rem 0 0;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .ri-body {
+    margin-bottom: 0;
+  }
+
+  .ri-link {
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 1100px) {
+    .ri-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ri-side {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-top: 1rem;
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.85rem 1.5rem;
+    }
+
+    .ri-side div + div {
+      margin-top: 0;
+    }
+  }
+
+  .see {
+    margin: 0;
+  }
+
+  .strengths li {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.1rem;
+  }
+
+  .strengths h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .strengths p {
+    color: var(--ink-soft);
+    max-width: 30rem;
+  }
+
+  /* Live demos */
+  .demos {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .shot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper-deep);
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s, border-color 0.25s;
+  }
+
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .demo:hover .shot {
+    transform: translateY(-2px);
+    border-color: var(--ink-soft);
+    box-shadow: 0 14px 28px -20px rgb(24 33 58 / 0.6);
+  }
+
+  .demo:hover .shot :global(img) {
+    transform: scale(1.03);
+  }
+
+  .demo h4 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.22rem;
+    font-variation-settings: 'opsz' 24;
+    margin: 0.9rem 0 0.3rem;
+  }
+
+  .demo h4 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .demo h4 a:hover {
+    color: var(--cobalt);
+    text-decoration: underline;
+  }
+
+  .what {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .role {
+    color: var(--ink-soft);
+    margin-bottom: 0.2rem;
+  }
+
+  .demo-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+
+  .demo-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+  }
+
+  /* About note */
+  .interest-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .interest-list li {
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .standing {
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    max-width: 26rem;
+  }
+
+  /* Engineering */
+  .strengths {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .strengths h3 {
+    font-size: 1.15rem;
+  }
+
+  .strengths p {
+    font-size: 0.97rem;
+  }
+
+  /* Projects */
+  .section-head {
+    padding-bottom: 0.5rem;
+  }
+
+  .sub {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .more-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .more-table th,
+  .more-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 1.25rem 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .more-table thead th {
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    border-bottom-color: var(--ink);
+  }
+
+  .more-table tbody th {
+    font-weight: 500;
+    width: 22%;
+  }
+
+  .more-table td:last-child {
+    width: 34%;
+    color: var(--ink-soft);
+  }
+
+  .cell-label {
+    display: none;
+  }
+
+  .stackline {
+    display: block;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  /* About */
+
+  .bio {
+    margin-top: 1.25rem;
+    font-size: 1.06rem;
+  }
+
+  .edu {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
+    margin-top: 2rem;
+  }
+
+  .edu h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .cgpa {
+    margin: 1.2rem 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .figure-num {
+    font-family: var(--serif);
+    font-size: 2.6rem;
+    line-height: 1;
+    font-variation-settings: 'opsz' 60;
+  }
+
+  .course-label {
+    color: var(--ink-soft);
+    margin-bottom: 0.3rem;
+  }
+
+  .courses {
+    color: var(--ink-soft);
+  }
+
+  .awards {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.8rem;
+  }
+
+  .awards li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .awards li:first-child {
+    border-top: 1px solid var(--rule);
+  }
+
+  .yr {
+    color: var(--signal);
+    padding-top: 0.15rem;
+  }
+
+
+  .awards strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .photos {
+    display: grid;
+    /* widths follow the photos' aspect ratios so both share one height */
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.79fr);
+    gap: 1.25rem;
+    margin-top: 2.75rem;
+  }
+
+  .photos figure {
+    margin: 0;
+  }
+
+  .photos :global(img) {
+    width: 100%;
+    height: auto;
+    background: var(--paper-deep);
+  }
+
+  .photos figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  /* Skills */
+  .skills {
+    margin: 2rem 0 0;
+  }
+
+  .skills div {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .skills dt {
+    font-weight: 500;
+  }
+
+  .skills dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* Contact */
+  .email {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 2.6rem);
+    font-variation-settings: 'opsz' 60;
+    margin: 1.25rem 0 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .channels {
+    margin: 0;
+    max-width: 34rem;
+  }
+
+  .channels div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .channels dt {
+    color: var(--ink-soft);
+  }
+
+  .channels dd {
+    margin: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .strengths,
+    .demos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 860px) {
+    .edu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* phone: a small portrait beside the name, everything else full width */
+  @media (max-width: 720px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 6.5rem;
+      grid-template-areas: 'name photo' 'rest rest';
+      gap: 0 1.1rem;
+      padding-top: 2rem;
+    }
+
+    .hero-text {
+      display: contents;
+    }
+
+    .hero-text > :global(*) {
+      grid-column: 1 / -1;
+    }
+
+    .hero-text > h1 {
+      grid-area: name;
+      align-self: end;
+      font-size: clamp(2rem, 9vw, 2.6rem);
+      margin: 0;
+    }
+
+    .hero-text > .affil {
+      grid-row: 2;
+      font-size: 0.93rem;
+      margin-top: 1rem;
+      align-items: flex-start;
+    }
+
+    .affil :global(.icon) {
+      margin-top: 0.2rem;
+    }
+
+    .hero-photo {
+      grid-area: photo;
+      margin: 0 0.5rem 0.5rem 0;
+    }
+
+    .hero-photo::before {
+      inset: 0.5rem -0.5rem -0.5rem 0.5rem;
+    }
+
+    .statement {
+      margin-top: 1.25rem;
+    }
+
+    .actions .action {
+      flex: 1 1 calc(50% - 0.75rem);
+      justify-content: center;
+    }
+
+    .actions .action + .action {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .strengths,
+    .demos,
+    .photos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .skills div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+    }
+
+    .awards li,
+    .news li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .more-table thead {
+      display: none;
+    }
+
+    .cell-label {
+      display: inline;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .more-table,
+    .more-table tbody,
+    .more-table tr,
+    .more-table th,
+    .more-table td {
+      display: block;
+      width: auto !important;
+    }
+
+    .more-table tr {
+      border-bottom: 1px solid var(--rule);
+      padding: 0.9rem 0;
+    }
+
+    .more-table th,
+    .more-table td {
+      border: 0;
+      padding: 0.15rem 0;
+    }
+  }
+</style>

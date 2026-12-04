@@ -1,0 +1,77 @@
+---
+import type { Glyph } from '../data/site';
+interface Props {
+  kind: Glyph;
+}
+const { kind } = Astro.props;
+---
+
+<svg class="glyph" viewBox="0 0 72 48" width="72" height="48" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    {
+      kind === 'reliability' && (
+        <>
+          {/* reliability diagram: ideal diagonal vs a model's step curve */}
+          <path d="M6 42H66M6 42V6" opacity="0.5" />
+          <path d="M6 42L66 6" stroke-dasharray="2 3" opacity="0.6" />
+          <path d="M6 42H18V36H30V31H42V20H54V15H66" stroke="var(--cobalt)" />
+          <circle cx="42" cy="20" r="2.2" fill="var(--signal)" stroke="none" />
+        </>
+      )
+    }
+    {
+      kind === 'representation' && (
+        <>
+          {/* a vector, a direction, and the projection removed along it */}
+          <path d="M10 40L62 14" opacity="0.35" stroke-dasharray="2 3" />
+          <path d="M10 40L34 6" stroke="var(--cobalt)" />
+          <path d="M10 40L45 22.5" stroke="var(--ink)" />
+          <path d="M34 6L45 22.5" stroke="var(--signal)" stroke-dasharray="2 2" />
+          <circle cx="10" cy="40" r="2" fill="currentColor" stroke="none" />
+        </>
+      )
+    }
+    {
+      kind === 'efficiency' && (
+        <>
+          {/* a stack of layers, some removed */}
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <rect x={6 + i * 8} y="10" width="5" height="28" fill={[1, 4, 6].includes(i) ? 'none' : 'var(--cobalt)'} stroke={[1, 4, 6].includes(i) ? 'currentColor' : 'none'} stroke-dasharray={[1, 4, 6].includes(i) ? '2 2' : undefined} opacity={[1, 4, 6].includes(i) ? 0.55 : 1} />
+          ))}
+          <path d="M6 44H66" opacity="0.5" />
+        </>
+      )
+    }
+    {
+      kind === 'attention' && (
+        <>
+          {/* attention map: a few heavy cells and a strong first column */}
+          {Array.from({ length: 30 }, (_, k) => {
+            const r = Math.floor(k / 6);
+            const c = k % 6;
+            const w = c === 0 ? 1 : r === c - 1 ? 0.7 : (k * 7) % 5 === 0 ? 0.3 : 0.08;
+            return <rect x={10 + c * 9} y={3 + r * 9} width="8" height="8" fill="var(--cobalt)" fill-opacity={w} stroke="none" />;
+          })}
+        </>
+      )
+    }
+    {
+      kind === 'reproducibility' && (
+        <>
+          {/* three runs of the same experiment, with a spread band */}
+          <path d="M6 42H66" opacity="0.5" />
+          <path d="M6 34C20 30 30 20 42 17S60 12 66 11" stroke="var(--cobalt)" />
+          <path d="M6 37C20 32 30 23 42 19S60 14 66 13" stroke="var(--cobalt)" opacity="0.55" />
+          <path d="M6 32C20 28 30 19 42 15S60 10 66 9" stroke="var(--cobalt)" opacity="0.55" />
+          <path d="M54 9V17M51 9H57M51 17H57" stroke="var(--signal)" />
+        </>
+      )
+    }
+  </g>
+</svg>
+
+<style>
+  .glyph {
+    color: var(--ink-soft);
+  }
+</style>

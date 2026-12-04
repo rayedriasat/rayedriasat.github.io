@@ -1,0 +1,238 @@
+---
+// Fig. 1: a signal that starts as noise, becomes a controlled oscillation,
+// settles on a measured value and steps up to a deployed plateau.
+// Each stage is annotated with real numbers from one project.
+
+const W = 1000;
+const H = 150;
+const nodes = [12, 262, 512, 762];
+
+// Deterministic pseudo-random so the build output is stable.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+
+const pts: [number, number][] = [];
+for (let x = 0; x <= W; x += 4) {
+  let y: number;
+  if (x < nodes[1]) {
+    // noise, narrowing slightly as the question gets sharper
+    const amp = 34 - (x / nodes[1]) * 12;
+    y = 78 + rand() * amp;
+  } else if (x < nodes[2]) {
+    // damped oscillation: the controlled experiment
+    const t = (x - nodes[1]) / (nodes[2] - nodes[1]);
+    y = 78 - 8 * t + Math.sin((x - nodes[1]) / 9) * 24 * Math.exp(-3.1 * t);
+  } else if (x < nodes[3] - 24) {
+    // settled measurement
+    y = 70;
+  } else if (x < nodes[3] + 6) {
+    // step up to deployment, eased
+    const t = (x - (nodes[3] - 24)) / 30;
+    y = 70 - 30 * (t * t * (3 - 2 * t));
+  } else {
+    y = 40;
+  }
+  pts.push([x, Math.round(y * 10) / 10]);
+}
+const d = 'M' + pts.map(([x, y]) => `${x} ${y}`).join(' L');
+const yAt = (x: number) => pts.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a))[1];
+
+const stages = [
+  {
+    title: 'Research question',
+    text: 'How far can a 1.8B-parameter speech translator be pruned and still be useful?',
+  },
+  {
+    title: 'Controlled experiment',
+    text: 'Eight pruning and recovery phases, each checked on the same 200 FLEURS utterances.',
+  },
+  {
+    title: 'Measured result',
+    text: '39.7% fewer parameters and 1.84× faster, keeping 72.6% of baseline ChrF.',
+  },
+  {
+    title: 'Deployed system',
+    text: 'A duplex voice-translation app on a 4 GB laptop GPU.',
+  },
+];
+---
+
+<figure class="signal" data-signal>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="graph" width="25" height="25" patternUnits="userSpaceOnUse">
+        <path d="M25 0H0V25" fill="none" stroke="var(--grid)" stroke-width="1"></path>
+      </pattern>
+    </defs>
+    <rect width={W} height={H} fill="url(#graph)"></rect>
+    <path class="trace" d={d} pathLength="1" fill="none" stroke="var(--cobalt)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
+    {
+      nodes.map((x, i) => (
+        <g class="node" style={`--i:${i}`}>
+          <line x1={x} x2={x} y1={yAt(x)} y2={H} stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" opacity="0.45" />
+          {i === 2 && (
+            <path d={`M${x} ${yAt(x) - 10}V${yAt(x) + 10}M${x - 5} ${yAt(x) - 10}h10M${x - 5} ${yAt(x) + 10}h10`} stroke="var(--signal)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke" />
+          )}
+        </g>
+      ))
+    }
+  </svg>
+  <ol class="stages">
+    {
+      stages.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <p class="st">{s.title}</p>
+          <p>{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="mono">
+    Fig. 1. How I work, traced through one project: compressing Meta’s SeamlessM4T v2 (CSE465 team project).{' '}
+    <a href="/projects/pruning-seamlessm4t">Read the case study</a>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-signal]');
+  if (fig && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    fig.classList.add('armed');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          fig.classList.add('play');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(fig);
+  }
+</script>
+
+<style>
+  .signal {
+    margin: 0;
+  }
+
+  svg {
+    width: 100%;
+    height: clamp(90px, 11vw, 150px);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0;
+  }
+
+  .stages li {
+    /* dot centre lines up with the svg node at 1.2% of the figure width */
+    padding: 1rem 1.5rem 0 calc(4.8% - 4.5px);
+  }
+
+  .st {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-variation-settings: 'opsz' 24;
+    line-height: 1.25;
+    font-size: 1.12rem;
+    margin-bottom: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .st::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--cobalt);
+    background: var(--paper);
+  }
+
+  .stages li:nth-child(3) .st::before {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+
+  .stages p:not(.st) {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    max-width: 17rem;
+  }
+
+  figcaption {
+    margin-top: 1.6rem;
+    color: var(--ink-soft);
+  }
+
+  /* The figure draws itself once, when it first scrolls into view.
+     Without JavaScript (no .armed class) it is simply shown complete. */
+  @media (prefers-reduced-motion: no-preference) {
+    .armed .trace {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .armed .node,
+    .armed .stages li {
+      opacity: 0;
+    }
+
+    .armed.play .trace {
+      animation: draw 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.1s forwards;
+    }
+
+    .armed.play .node,
+    .armed.play .stages li {
+      animation: appear 0.5s ease-out forwards;
+      animation-delay: calc(0.25s + var(--i) * 0.55s);
+    }
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    svg {
+      display: none;
+    }
+
+    .stages {
+      grid-template-columns: minmax(0, 1fr);
+      border-left: 1.5px solid var(--cobalt);
+      margin-left: 4px;
+      row-gap: 1.1rem;
+    }
+
+    .stages li {
+      padding: 0 0 0 1.2rem;
+    }
+
+    .st::before {
+      margin-left: calc(-1.2rem - 6px);
+    }
+
+    .stages p:not(.st) {
+      max-width: none;
+    }
+  }
+</style>

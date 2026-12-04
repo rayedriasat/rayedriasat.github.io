@@ -1,0 +1,242 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ScholarMateArchitecture from '../../components/diagrams/ScholarMateArchitecture.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => p.data.detailPage);
+  const sorted = projects.sort((a, b) => a.data.order - b.data.order);
+  return sorted.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: sorted[(i + 1) % sorted.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={`${p.title}: ${p.category} | Rayed Riasat Rabbi`} description={p.summary} type="article">
+  <article class="wrap">
+    <nav class="crumb mono" aria-label="Breadcrumb">
+      <a href="/#projects">All projects</a>
+    </nav>
+
+    <header class="entry head">
+      <div class="note mono">
+        <p>{p.year}</p>
+        <p>{p.context}</p>
+        <p>{p.team}</p>
+      </div>
+      <div class="body">
+        <p class="category mono">{p.category}</p>
+        <h1>{p.title}</h1>
+        <p class="lede">{p.summary}</p>
+        <p class="role"><span class="k">My part.</span> {p.role}</p>
+        {p.credit && <p class="credit"><span class="k">Credit.</span> {p.credit}</p>}
+        <ul class="links">
+          <li><a class="action primary" href={p.repo}>Source code on GitHub</a></li>
+          {p.demo && <li><a class="action" href={p.demo}>Open the live demo</a></li>}
+        </ul>
+      </div>
+    </header>
+
+    <div class="hero-figure">
+      {p.diagram === 'scholarmate' && <ScholarMateArchitecture />}
+      {
+        p.cover && (
+          <Image
+            src={p.cover}
+            alt={p.coverAlt ?? ''}
+            widths={[640, 1000, 1400]}
+            sizes="(max-width: 1240px) 94vw, 72rem"
+            loading="eager"
+            fetchpriority="high"
+          />
+        )
+      }
+    </div>
+
+    {
+      p.evidence.length > 0 && (
+        <section class="entry results" aria-labelledby="at-a-glance">
+          <div class="note mono">
+            <p id="at-a-glance">At a glance</p>
+          </div>
+          <div class="body">
+            <dl class="evidence">
+              {p.evidence.map((e) => (
+                <div>
+                  <dt>{e.value}</dt>
+                  <dd>{e.label}</dd>
+                </div>
+              ))}
+            </dl>
+            {p.evidenceNote && <p class="fine">{p.evidenceNote}</p>}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="entry">
+      <div class="note mono">
+        <p>Stack</p>
+        <ul class="stack">
+          {p.stack.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+      <div class="body prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="entry next" aria-label="Next project">
+      <div class="note mono"><p>Next case study</p></div>
+      <div class="body">
+        <a href={`/projects/${next.id}`}>
+          <span class="next-title">{next.data.title}</span>
+          <span class="next-sum">{next.data.summary}</span>
+        </a>
+      </div>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .crumb {
+    padding-top: 1.5rem;
+  }
+
+  .head {
+    border-top: 0;
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .category {
+    color: var(--cobalt);
+    margin-bottom: 0.6rem;
+  }
+
+  h1 {
+    margin-bottom: 1rem;
+  }
+
+  .role,
+  .credit {
+    max-width: var(--measure);
+  }
+
+  .credit {
+    border-left: 2px solid var(--signal);
+    padding-left: 0.8rem;
+  }
+
+  .k {
+    font-weight: 600;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  .hero-figure {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 861px) {
+    /* line the figure up with the text column, not the notebook margin */
+    .hero-figure {
+      padding-left: calc(var(--margin-col) + clamp(1.5rem, 3vw, 3rem));
+    }
+  }
+
+  .hero-figure :global(img) {
+    width: 100%;
+    border: 1px solid var(--rule);
+    background: #fff;
+  }
+
+  .evidence {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 0;
+  }
+
+  .evidence dt {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 48;
+    line-height: 1.1;
+  }
+
+  .evidence dd {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .fine {
+    margin-top: 1.5rem;
+    max-width: var(--measure);
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .stack {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .next a {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    max-width: var(--measure);
+  }
+
+  .next-title {
+    display: block;
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 60;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .next a:hover .next-title {
+    color: var(--cobalt);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .next-sum {
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 860px) {
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+    }
+  }
+</style>

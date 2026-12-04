@@ -1,0 +1,160 @@
+---
+import { nav, profile } from '../data/site';
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
+      <span>Rayed Riasat Rabbi</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">Open navigation</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.6" fill="none"></path>
+      </svg>
+    </button>
+    <nav id="site-nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a class="nav-cv" href="/files/Rayed_Riasat_Rabbi_CV.pdf">CV<span class="visually-hidden"> (PDF)</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('site-nav');
+  if (toggle && menu) {
+    const label = toggle.querySelector('.visually-hidden');
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('open', open);
+      if (label) label.textContent = open ? 'Close navigation' : 'Open navigation';
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        set(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgb(247 244 236 / 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.75rem;
+  }
+
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 24;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(0.9rem, 2vw, 1.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    padding: 0.6rem 0;
+    display: inline-block;
+  }
+
+  nav a:hover {
+    color: var(--cobalt);
+    text-decoration: underline;
+  }
+
+  .nav-cv {
+    border: 1px solid var(--ink);
+    padding: 0.3rem 0.8rem !important;
+    border-radius: 2px;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .nav-cv:hover {
+    background: var(--ink);
+    color: var(--paper) !important;
+    text-decoration: none !important;
+  }
+
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto 0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    nav.open {
+      display: block;
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0;
+      width: min(100% - 2 * var(--gutter), var(--page));
+      margin: 0 auto;
+      padding: 0.5rem 0 1rem;
+    }
+
+    nav a {
+      display: block;
+      padding: 0.75rem 0;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav-cv {
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      padding: 0.75rem 0 !important;
+    }
+  }
+</style>

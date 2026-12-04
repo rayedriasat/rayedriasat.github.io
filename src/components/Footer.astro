@@ -1,0 +1,47 @@
+---
+import { profile, analytics } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap row">
+    <p>
+      © {year} {profile.name}. Built with Astro, hosted on GitHub Pages.{' '}
+      {analytics.ga4 ? 'Visits are counted with Google Analytics; no ads.' : 'No analytics.'}
+    </p>
+    <ul>
+      <li><a href={profile.github}>GitHub</a></li>
+      <li><a href={profile.linkedin}>LinkedIn</a></li>
+      <li><a href={`mailto:${profile.email}`}>Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding-block: 2rem 2.5rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    align-items: baseline;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>
