@@ -128,9 +128,9 @@ export const research: {
     title: 'Re-examining training-free self-correction in diffusion language models',
     question: 'When a diffusion language model revises its own code, does the method pick the right token, or does a hidden safeguard do the work?',
     role: 'Researcher',
-    context: 'CSE499A/B senior design (capstone). Paper written for the MultiRobust workshop at AAAI-27.',
+    context: 'CSE499A/B senior design (capstone). Submitted to the MultiRobust workshop at AAAI-27.',
     period: '2026',
-    status: 'Completed',
+    status: 'Under review',
     glyph: 'attention',
     body: 'I instrumented LLaDA-8B, recapturing queries and keys through PyTorch SDPA at about 0.4% latency, and built two extensions of Context-Robust Remasking (CoRe): Coupled CoRe, which rewrites linked tokens together, and adaptive revision budgeting. Testing them exposed an undescribed filter in CoRe’s released code. In controlled runs on MBPP, HumanEval and Spider, either CoRe’s ranking or its filter alone keeps most of its gain, and most rewrites in the published controls put back the token already there. The paper turns this into four rules for evaluating revision methods.',
     metrics: [
@@ -191,10 +191,10 @@ export const papers: { year: string; status: Status; authors: string; me?: strin
   },
   {
     year: '2026',
-    status: 'Completed',
+    status: 'Under review',
     authors: 'With the CSE499 capstone team.',
     title: 'What You Hide, Not What You Fix: Re-Examining Training-Free Remasking in Diffusion Language Models',
-    venue: 'Written for the MultiRobust workshop at AAAI-27.',
+    venue: 'Submitted to the MultiRobust workshop at AAAI-27.',
     href: '/research/#cocore',
   },
   {
