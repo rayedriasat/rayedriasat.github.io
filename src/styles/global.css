@@ -236,14 +236,16 @@ a:hover {
   -webkit-text-fill-color: currentColor;
 }
 
-/* Kinetic mode only: a heading grows a touch under a mouse. Transform only, so nothing reflows. */
+/* Kinetic mode only: a heading grows a touch under a mouse. Transform only, so nothing reflows.
+   Card headings are left out: their link is stretched over the whole card, and a transform on the
+   heading would shrink that clickable area to the heading, so the hover would switch on and off. */
 @media (hover: hover) and (pointer: fine) {
-  [data-kinetic='on'] main :is(h1, h2, h3) {
+  [data-kinetic='on'] main :is(h1, h2, h3):not(.card h3) {
     transform-origin: left center;
     transition: transform 220ms var(--ease-out);
   }
 
-  [data-kinetic='on'] main :is(h1, h2, h3):hover {
+  [data-kinetic='on'] main :is(h1, h2, h3):not(.card h3):hover {
     transform: scale(1.018);
   }
 }

@@ -72,6 +72,17 @@ const pruned = [1, 4, 6]; // layers removed in the efficiency glyph
         </>
       )
     }
+    {
+      kind === 'lexicon' && (
+        <>
+          {/* a handwritten word, snapped to one entry of a ruled lexicon */}
+          <path d="M6 30C9 22 12 22 13 28S17 34 19 27 24 21 26 28 30 33 33 26" stroke="var(--ink)" />
+          <path d="M40 10H66M40 22H66M40 34H66M40 46H66" opacity="0.4" />
+          <rect x="38" y="16" width="30" height="12" rx="1.5" stroke="var(--cobalt)" />
+          <path d="M33 26L38 22" stroke="var(--signal)" stroke-dasharray="2 2" />
+        </>
+      )
+    }
   </g>
 </svg>
 
