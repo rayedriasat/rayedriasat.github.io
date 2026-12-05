@@ -7,7 +7,6 @@ year: 2026
 context: Personal project
 team: Lead developer, with two contributors
 role: Lead developer. Built the scheduling engine, integrations and most of the interface; two collaborators contributed smaller changes.
-problem: Students track deadlines in one place and free time in another, so overload shows up only when it is too late to rebalance.
 stack: [Python, Django, HTMX, Alpine.js, Tailwind CSS, MySQL, OpenRouter API, Django-Q2, Google OAuth]
 repo: https://github.com/rayedriasat/intelligent_task_planner
 cover: ../../assets/projects/kajbuzz-calendar.jpg

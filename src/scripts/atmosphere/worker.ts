@@ -13,6 +13,12 @@ self.onmessage = (e: MessageEvent) => {
     scene.start();
     return;
   }
+  if (m.type === 'stop') {
+    scene?.stop();
+    scene = null;
+    self.close();
+    return;
+  }
   if (!scene) return;
   if (m.type === 'size') scene.size(m.w, m.h, m.dpr);
   else if (m.type === 'colors') scene.colors(m.colors);

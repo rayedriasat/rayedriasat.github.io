@@ -15,7 +15,6 @@ const projects = defineCollection({
       // Who built it: keeps individual, team and upstream work separate.
       team: z.string(),
       role: z.string(),
-      problem: z.string(),
       evidence: z
         .array(z.object({ value: z.string(), label: z.string() }))
         .default([]),

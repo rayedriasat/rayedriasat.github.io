@@ -7,7 +7,6 @@ year: 2026
 context: Personal project
 team: Individual
 role: Designed and built the whole application.
-problem: Downloaded courses end up as folders of videos, PDFs and subtitles with no structure, progress tracking or notes, and most course players want an account and an upload.
 evidence:
   - value: 0 servers
     label: no account, no upload; files never leave the device

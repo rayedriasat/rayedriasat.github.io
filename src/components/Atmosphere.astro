@@ -1,79 +1,86 @@
 ---
-// Background: glass beads rising and wandering through a shallow 3D volume, lit by a lamp.
-// Each bead has its own speed, sway and rhythm, so the field never settles into a pattern.
-// The lamp follows the pointer or a finger on a soft spring (it trails a little behind the hand),
-// and wanders across the page on its own when nobody is pointing. Beads catch the light with an
-// iridescent rim, part around the lamp and are dragged a little by its motion.
+// Kinetic mode only. Background: glass beads rising and wandering through a shallow 3D volume,
+// lit by a soft lamp that follows the pointer on a spring and wanders on its own when idle.
 //
-// Built to stay smooth for the page's whole life:
-// - it draws in a Web Worker (OffscreenCanvas), so nothing on the page's main thread can delay
-//   a frame: not page scripts, analytics, or extensions re-reading the page after a tab switch
-// - one opaque WebGL canvas paints the paper, the lamp and every bead (no blended layers);
-//   all bead motion is computed on the GPU
-// - it runs on the wall clock: while the tab is hidden nothing is drawn, but on return the beads
-//   are where they would have been; the worker notices the return by itself
-// - a fixed resolution (capped pixel count): it never re-sizes itself mid-flight
+// Nothing exists until Kinetic is switched on: no canvas, no worker, no listeners, no frames.
+// - on: a canvas is created and handed to a Web Worker (OffscreenCanvas), so no page script can
+//   delay a frame; without OffscreenCanvas WebGL the same renderer runs on this thread
+// - off: the worker is told to stop and terminated (or the main-thread scene is stopped), every
+//   listener is removed and the canvas leaves the DOM, so zero CPU/GPU time is spent in the dark
 // - a lost WebGL context is rebuilt; without WebGL the page keeps its plain paper
 ---
-
-<canvas class="atmosphere" aria-hidden="true"></canvas>
 
 <script>
   import type { Colors } from '../scripts/atmosphere/renderer';
   import AtmosphereWorker from '../scripts/atmosphere/worker.ts?worker';
 
-  const canvas = document.querySelector<HTMLCanvasElement>('canvas.atmosphere');
+  const root = document.documentElement;
+  let stop: (() => void) | null = null;
 
-  // set up just after the first paint, when style and layout are already done
-  const init = () => {
-    if (!canvas) return;
-    const root = document.documentElement;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const hex = (v: string, fb: number[]) => {
-      const m = v.trim().match(/^#([0-9a-f]{6})$/i);
-      if (!m) return fb;
-      const n = parseInt(m[1], 16);
-      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  const hex = (v: string, fb: number[]) => {
+    const m = v.trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return fb;
+    const n = parseInt(m[1], 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  };
+  const colors = (): Colors => {
+    const cs = getComputedStyle(root);
+    const cobalt = hex(cs.getPropertyValue('--cobalt'), [0.12, 0.27, 0.84]);
+    return {
+      dark: root.dataset.theme === 'dark' ? 1 : 0,
+      paper: hex(cs.getPropertyValue('--paper'), [0.97, 0.96, 0.93]),
+      cobalt,
+      ink: hex(cs.getPropertyValue('--ink'), [0.09, 0.13, 0.23]),
+      // the light on paper: cobalt washed toward white, with a touch of violet
+      tint: cobalt.map((c, i) => 1 - (1 - c) * 0.24 + (i === 0 ? 0.03 : 0)),
     };
-    const colors = (): Colors => {
-      const cs = getComputedStyle(root);
-      const cobalt = hex(cs.getPropertyValue('--cobalt'), [0.12, 0.27, 0.84]);
-      return {
-        dark: root.dataset.theme === 'dark' ? 1 : 0,
-        paper: hex(cs.getPropertyValue('--paper'), [0.97, 0.96, 0.93]),
-        cobalt,
-        ink: hex(cs.getPropertyValue('--ink'), [0.09, 0.13, 0.23]),
-        // the light on paper: cobalt washed toward white, with a touch of violet
-        tint: cobalt.map((c, i) => 1 - (1 - c) * 0.24 + (i === 0 ? 0.03 : 0)),
-      };
-    };
-    const ready = () => root.classList.add('atmosphere-on');
+  };
+
+  const start = () => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'atmosphere';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.append(canvas);
+
+    const ac = new AbortController();
+    const opt = { passive: true, signal: ac.signal };
+    let alive = true;
+    let raf = 0;
+    const narrow = innerWidth < 700;
+    const sizeMsg = () => ({ type: 'size', w: canvas.clientWidth, h: canvas.clientHeight, dpr: devicePixelRatio || 1 });
+    const ready = () => alive && canvas.classList.add('on');
 
     // one channel to the scene, whichever thread it runs on
     let post: (m: Record<string, unknown>) => void;
-    const narrow = innerWidth < 700;
-    const sizeMsg = () => ({ type: 'size', w: canvas.clientWidth, h: canvas.clientHeight, dpr: devicePixelRatio || 1 });
-
+    let halt: () => void;
     if ('transferControlToOffscreen' in canvas && typeof OffscreenCanvas !== 'undefined' && 'getContext' in OffscreenCanvas.prototype) {
       const worker = new AtmosphereWorker();
       const off = canvas.transferControlToOffscreen();
       worker.onmessage = (e) => e.data?.type === 'ready' && ready();
       worker.postMessage({ ...sizeMsg(), type: 'init', canvas: off, narrow, colors: colors() }, [off]);
       post = (m) => worker.postMessage(m);
+      halt = () => {
+        worker.postMessage({ type: 'stop' });
+        worker.terminate();
+      };
     } else {
       // no OffscreenCanvas WebGL (older Safari): the same scene on this thread
       const queue: Record<string, unknown>[] = [];
+      let scene: { stop(): void } | null = null;
       post = (m) => queue.push(m);
+      halt = () => scene?.stop();
       import('../scripts/atmosphere/renderer').then(({ createAtmosphere }) => {
-        const scene = createAtmosphere(canvas, { narrow, onReady: ready });
-        const s = sizeMsg();
-        scene.size(s.w, s.h, s.dpr);
-        scene.colors(colors());
-        scene.start();
+        if (!alive) return;
+        const s = createAtmosphere(canvas, { narrow, onReady: ready });
+        scene = s;
+        const z = sizeMsg();
+        s.size(z.w, z.h, z.dpr);
+        s.colors(colors());
+        s.start();
         post = (m) => {
-          if (m.type === 'size') scene.size(m.w as number, m.h as number, m.dpr as number);
-          else if (m.type === 'colors') scene.colors(m.colors as Colors);
-          else if (m.type === 'input') scene.input(m.x as number, m.y as number, m.active as boolean, m.scroll as number);
+          if (m.type === 'size') s.size(m.w as number, m.h as number, m.dpr as number);
+          else if (m.type === 'colors') s.colors(m.colors as Colors);
+          else if (m.type === 'input') s.input(m.x as number, m.y as number, m.active as boolean, m.scroll as number);
         };
         queue.forEach(post);
       });
@@ -83,17 +90,13 @@
     let px = -1;
     let py = -1;
     let active = false;
-    let queued = false;
     const flush = () => {
-      queued = false;
-      post({ type: 'input', x: px, y: py, active, scroll: reduce.matches ? 0 : scrollY });
+      raf = 0;
+      post({ type: 'input', x: px, y: py, active, scroll: scrollY });
       active = false;
     };
     const queue = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(flush);
-      }
+      if (!raf) raf = requestAnimationFrame(flush);
     };
     const move = (x: number, y: number) => {
       px = x;
@@ -101,35 +104,47 @@
       active = true;
       queue();
     };
-    addEventListener('pointermove', (e) => move(e.clientX, e.clientY), { passive: true });
-    addEventListener('pointerdown', (e) => move(e.clientX, e.clientY), { passive: true });
-    for (const type of ['touchstart', 'touchmove'])
-      addEventListener(
-        type,
-        (e) => {
-          const p = (e as TouchEvent).touches[0];
-          if (p) move(p.clientX, p.clientY);
-        },
-        { passive: true },
-      );
-    root.addEventListener('pointerleave', () => {
-      px = -1;
-      active = false;
-      queue();
-    });
-    addEventListener('scroll', queue, { passive: true });
+    addEventListener('pointermove', (e) => move(e.clientX, e.clientY), opt);
+    addEventListener('pointerdown', (e) => move(e.clientX, e.clientY), opt);
+    root.addEventListener(
+      'pointerleave',
+      () => {
+        px = -1;
+        active = false;
+        queue();
+      },
+      { signal: ac.signal },
+    );
+    addEventListener('scroll', queue, opt);
+    addEventListener('resize', () => requestAnimationFrame(() => alive && post(sizeMsg())), { signal: ac.signal });
+    const themeWatch = new MutationObserver(() => post({ type: 'colors', colors: colors() }));
+    themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     queue();
 
-    addEventListener('resize', () => requestAnimationFrame(() => post(sizeMsg())));
-    new MutationObserver(() => post({ type: 'colors', colors: colors() })).observe(root, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
+    return () => {
+      alive = false;
+      ac.abort();
+      themeWatch.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      halt();
+      canvas.remove();
+    };
   };
-  requestAnimationFrame(() => setTimeout(init, 0));
+
+  const sync = () => {
+    const want = root.dataset.kinetic === 'on';
+    if (want && !stop) stop = start();
+    else if (!want && stop) {
+      stop();
+      stop = null;
+    }
+  };
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-kinetic'] });
+  // after the first paint, so the page never waits for the scene
+  requestAnimationFrame(() => setTimeout(sync, 0));
 </script>
 
-<style>
+<style is:global>
   .atmosphere {
     position: fixed;
     top: 0;
@@ -144,7 +159,7 @@
   }
 
   /* it paints the paper itself, so fading it in over the same paper is seamless */
-  :global(.atmosphere-on) .atmosphere {
+  .atmosphere.on {
     opacity: 1;
   }
 

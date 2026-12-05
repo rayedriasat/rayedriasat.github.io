@@ -10,7 +10,7 @@ interface Props {
 const { project } = Astro.props;
 const p = project.data;
 const { Content } = p.detailPage ? { Content: null } : await render(project);
-const page = `/projects/${project.id}`;
+const page = `/projects/${project.id}/`;
 ---
 
 <article class="entry project" id={project.id} aria-labelledby={`${project.id}-title`}>
@@ -20,7 +20,7 @@ const page = `/projects/${project.id}`;
     <p>{p.team}</p>
   </div>
   <div class="body grid">
-    <header class="head">
+    <header class="lead">
       <p class="category mono">{p.category}</p>
       <h3 id={`${project.id}-title`}>
         {p.detailPage ? <a href={page}>{p.title}</a> : p.title}
@@ -59,13 +59,13 @@ const page = `/projects/${project.id}`;
       }
       {p.evidenceNote && <p class="fine">{p.evidenceNote}</p>}
 
-      <p class="role"><span class="k">My part.</span> {p.role}</p>
-      {p.credit && <p class="credit"><span class="k">Credit.</span> {p.credit}</p>}
+      <p class="role"><b>Role:</b> {p.role}</p>
+      {p.credit && <p class="credit"><b>Upstream credit:</b> {p.credit}</p>}
       {Content && <div class="prose more"><Content /></div>}
 
       <p class="stack mono"><span class="visually-hidden">Technologies: </span>{p.stack.join(', ')}</p>
 
-      <ul class="links">
+      <ul class="action-row">
         {p.detailPage && <li><a class="action primary" href={page}>Read the case study<span class="visually-hidden">: {p.title}</span></a></li>}
         <li><a class="action" href={p.repo}>Source code<span class="visually-hidden"> for {p.title} on GitHub</span></a></li>
         {p.demo && <li><a class="action" href={p.demo}>Live demo<span class="visually-hidden"> of {p.title}</span></a></li>}
@@ -90,7 +90,7 @@ const page = `/projects/${project.id}`;
     align-items: start;
   }
 
-  .head {
+  .lead {
     grid-area: head;
   }
 
@@ -100,11 +100,6 @@ const page = `/projects/${project.id}`;
 
   .detail {
     grid-area: detail;
-  }
-
-  .category {
-    color: var(--cobalt);
-    margin: 0 0 0.5rem;
   }
 
   h3 {
@@ -124,15 +119,22 @@ const page = `/projects/${project.id}`;
     text-decoration-thickness: 1px;
   }
 
-  .summary {
-    font-size: 1.08rem;
-    max-width: 34rem;
+  .figure {
+    border-radius: 3px;
+    overflow: hidden;
   }
 
   .figure :global(img) {
-    width: 100%;
-    border: 1px solid var(--rule);
-    background: #fff;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  :global(.motion) .project:hover .figure :global(img) {
+    transform: scale(1.015);
+  }
+
+  .summary {
+    font-size: 1.08rem;
+    max-width: 34rem;
   }
 
   .evidence {
@@ -171,15 +173,6 @@ const page = `/projects/${project.id}`;
     font-size: 0.98rem;
   }
 
-  .credit {
-    border-left: 2px solid var(--signal);
-    padding-left: 0.8rem;
-  }
-
-  .k {
-    font-weight: 600;
-  }
-
   .more {
     font-size: 0.98rem;
   }
@@ -190,16 +183,7 @@ const page = `/projects/${project.id}`;
     margin-top: 1rem;
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    list-style: none;
-    padding: 0;
-    margin: 1.2rem 0 0;
-  }
-
-  .links .action {
+  .action-row .action {
     font-size: 0.93rem;
   }
 

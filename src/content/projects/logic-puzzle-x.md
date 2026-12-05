@@ -7,7 +7,6 @@ year: 2026
 context: CSE440 Artificial Intelligence, North South University
 team: Team of four
 role: Puzzle modelling, constraint propagation and the puzzle generator.
-problem: Textbook CSP techniques are usually taught as pseudocode. This project measures what each one actually buys on real puzzles and shows the search as it happens.
 evidence:
   - value: 23×
     label: fewer search nodes with MRV than with forward checking (paired median, 1,000 puzzles)
@@ -34,7 +33,7 @@ The same puzzle can be written several ways: as binary "not equal" constraints, 
 
 ## What I did
 
-This was a four-person team project. My part was puzzle modelling, constraint propagation and the puzzle generator. Teammates: Md Shihabul Alam Shihab (CSP engine and search), Rifat Imtiaze Ruddro (logic track, explanations and experiments) and Sayma Akhter Snigdha (web app, demo video and integration).
+A four-person team project. I built the puzzle modelling, constraint propagation and the puzzle generator. Teammates: Md Shihabul Alam Shihab (CSP engine and search), Rifat Imtiaze Ruddro (logic track, explanations and experiments) and Sayma Akhter Snigdha (web app, demo video and integration).
 
 ## System
 

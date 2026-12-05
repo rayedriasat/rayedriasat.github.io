@@ -1,0 +1,358 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Glyph from '../components/Glyph.astro';
+import Certificates from '../components/Certificates.astro';
+import { research, papers, interests } from '../data/site';
+import trophy from '../assets/photos/apmee-trophy.jpg';
+import team from '../assets/photos/apmee-team-faculty.jpg';
+---
+
+<Base
+  title="Research | Rayed Riasat Rabbi"
+  description="Research by Rayed Riasat Rabbi: placebo-controlled evaluation of hallucination fixes in vision-language models (SCAR), attention sinks in Whisper speech transformers (SilentKV), concept erasure, diffusion-LM self-correction and speech-translator compression."
+>
+  <section class="wrap" aria-labelledby="page-title">
+    <header class="entry page-head">
+      <div class="note load-in">
+        <p class="mono">Research areas</p>
+        <ul class="areas">{interests.map((i) => <li>{i}</li>)}</ul>
+      </div>
+      <div class="body">
+        <h1 id="page-title" class="load-in" style="--d: 1">Research</h1>
+        <p class="lede load-in" style="--d: 2">
+          I test whether reported gains in vision-language and speech models survive proper controls, and I build training-free
+          methods that cut what these models cost to run. Every line below pairs a measurement question with tooling I wrote.
+        </p>
+        <ul class="jumps load-in" style="--d: 3" aria-label="On this page">
+          <li><a href="#papers">Papers and presentations</a></li>
+          <li><a href="#lines">Research lines<span class="n">({research.length})</span></a></li>
+          <li><a href="#certificates">Certificates</a></li>
+        </ul>
+      </div>
+    </header>
+  </section>
+
+  <section class="wrap" id="papers" aria-labelledby="papers-title">
+    <div class="entry">
+      <div class="note mono">
+        <p>Bold marks my name in author lists.</p>
+      </div>
+      <div class="body">
+        <h2 id="papers-title" class="sub">Papers and presentations</h2>
+        <ol class="dated papers">
+          {
+            papers.map((p) => (
+              <li>
+                <span class="mono when">{p.year}</span>
+                <div>
+                  <p class="ptitle">{p.href ? <a href={p.href}>{p.title}</a> : p.title}</p>
+                  <p class="pmeta">
+                    {p.me ? p.authors.split(p.me).flatMap((part, i) => (i ? [<b>{p.me}</b>, part] : [part])) : p.authors} {p.venue}
+                  </p>
+                  <span class="status" data-s={p.status}>{p.status}</span>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="intro award">
+          I presented the ScholarMate paper at the 6th Annual Paper Meet of the Institution of Engineers, Bangladesh (13–14
+          December 2025), where it won Best Session Performer.
+        </p>
+        <div class="photos">
+          <figure>
+            <Picture
+              src={trophy}
+              formats={['avif', 'webp']}
+              widths={[320, 520, 760]}
+              sizes="(max-width: 640px) 92vw, 18rem"
+              alt="The Best Session Performer trophy from the 6th Annual Paper Meet, Institution of Engineers, Bangladesh, held up outdoors on campus."
+              loading="lazy"
+            />
+            <figcaption>Best Session Performer, APMEE 2025.</figcaption>
+          </figure>
+          <figure>
+            <Picture
+              src={team}
+              formats={['avif', 'webp']}
+              widths={[480, 760, 1050]}
+              sizes="(max-width: 640px) 92vw, 40rem"
+              alt="Five people standing together in an office. The second from left is a faculty member; the others are students, one holding the trophy and another a certificate of presentation."
+              loading="lazy"
+            />
+            <figcaption>The ScholarMate team with Dr. Shafin Rahman (second from left) after the award.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="lines" aria-labelledby="lines-title">
+    <div class="entry section-head">
+      <div class="note mono">
+        <p>Status, role and verified numbers for each line.</p>
+      </div>
+      <div class="body">
+        <h2 id="lines-title" class="sub">Research lines</h2>
+      </div>
+    </div>
+    {
+      research.map((r) => (
+        <article class="entry line" id={r.id} aria-labelledby={`${r.id}-title`}>
+          <div class="note">
+            <p>
+              <span class="status" data-s={r.status}>{r.status}</span>
+            </p>
+            <p class="mono">{r.period}</p>
+            <p class="mono">Role: {r.role}</p>
+          </div>
+          <div class="body ri-grid">
+            <div class="ri-head">
+              <Glyph kind={r.glyph} />
+              <div>
+                <h3 id={`${r.id}-title`}>{r.name}</h3>
+                <p class="ri-title">{r.title}</p>
+              </div>
+            </div>
+            <div class="ri-main">
+              <p class="question">{r.question}</p>
+              <p class="ri-body">{r.body}</p>
+              <dl class="metrics">
+                {r.metrics.map((m) => (
+                  <div>
+                    <dt>{m.value}</dt>
+                    <dd>{m.label}</dd>
+                  </div>
+                ))}
+              </dl>
+              {r.link && (
+                <a class="action ri-link" href={r.link.href}>
+                  {r.link.label}
+                </a>
+              )}
+            </div>
+            <dl class="ri-side">
+              <div>
+                <dt>Context</dt>
+                <dd>{r.context}</dd>
+              </div>
+              <div>
+                <dt>Methods and tools</dt>
+                <dd>{r.methods.join(', ')}</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wrap" id="certificates" aria-labelledby="certificates-title">
+    <div class="entry">
+      <div class="note mono">
+        <p>Select a certificate to see it full size. Online course certificates link to the issuer’s verification page.</p>
+      </div>
+      <div class="body">
+        <h2 id="certificates-title" class="sub">Certificates</h2>
+        <Certificates />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Papers */
+  .ptitle {
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    font-variation-settings: 'opsz' 24;
+    line-height: 1.35;
+    margin: 0 0 0.35rem;
+  }
+
+  .pmeta {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .papers {
+    --when: 4rem;
+    margin-top: 0;
+  }
+
+  .papers > li {
+    padding-block: 1.1rem;
+  }
+
+  .pmeta b {
+    color: var(--ink);
+  }
+
+  /* Research lines */
+  .line {
+    padding-block: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .ri-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .ri-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .ri-head :global(.glyph) {
+    width: 3.5rem;
+    height: auto;
+    flex: none;
+  }
+
+  .ri-head h3 {
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 36;
+  }
+
+  .ri-title {
+    margin: 0.2rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .question {
+    font-family: var(--serif);
+    font-size: 1.22rem;
+    font-variation-settings: 'opsz' 24;
+    line-height: 1.4;
+    max-width: 36rem;
+    margin: 1.25rem 0 0.6rem;
+  }
+
+  .ri-body {
+    margin-bottom: 0;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1rem 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .metrics dt {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-variation-settings: 'opsz' 30;
+    line-height: 1.15;
+  }
+
+  .metrics dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .ri-link {
+    margin-top: 1.25rem;
+  }
+
+  .ri-side {
+    margin: 1.25rem 0 0;
+    align-self: start;
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(1.25rem, 2.5vw, 2rem);
+    font-size: 0.92rem;
+  }
+
+  .ri-side div + div {
+    margin-top: 0.85rem;
+  }
+
+  .ri-side dt {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .ri-side dd {
+    margin: 0.15rem 0 0;
+    line-height: 1.5;
+  }
+
+  /* Presentations */
+  .intro {
+    max-width: var(--measure);
+  }
+
+  .photos {
+    display: grid;
+    /* widths follow the photos' aspect ratios so both share one height */
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.79fr);
+    max-width: 50rem;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .photos figure {
+    margin: 0;
+  }
+
+  .photos :global(img) {
+    width: 100%;
+    height: auto;
+    background: var(--paper-deep);
+  }
+
+  .photos figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  .award {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 1100px) {
+    .ri-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ri-side {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-top: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.85rem 1.5rem;
+    }
+
+    .ri-side div + div {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    /* single column: title and lede first, the areas list after them */
+    .page-head > .note {
+      order: 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .photos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

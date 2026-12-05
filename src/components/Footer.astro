@@ -1,46 +1,77 @@
 ---
-import { profile } from '../data/site';
+import { nav, profile } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="wrap row">
-    <p>
-      © {year} {profile.name}. Built with Astro, hosted on GitHub Pages.
-    </p>
-    <ul>
-      <li><a href={profile.github}>GitHub</a></li>
-      <li><a href={profile.linkedin}>LinkedIn</a></li>
-      <li><a href={`mailto:${profile.email}`}>Email</a></li>
-    </ul>
+    <div>
+      <p class="name">{profile.name}</p>
+      <p>{profile.role}, Dhaka.</p>
+      <p class="fine">© {year}. Built with Astro, hosted on GitHub Pages.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        {nav.filter((n) => !n.href.includes('#')).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href={profile.cv}>CV (PDF)</a></li>
+      </ul>
+      <ul>
+        <li><a href={`mailto:${profile.email}`}>Email</a></li>
+        <li><a href={profile.github}>GitHub</a></li>
+        <li><a href={profile.linkedin}>LinkedIn</a></li>
+      </ul>
+    </nav>
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding-block: 2rem 2.5rem;
+    padding-block: 2.5rem 3rem;
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
   }
 
   .row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    align-items: baseline;
+    gap: 1.75rem 3rem;
   }
 
   p {
-    margin: 0;
+    margin: 0 0 0.25rem;
+  }
+
+  .name {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+
+  .fine {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 3rem;
   }
 
   ul {
-    display: flex;
-    gap: 1.4rem;
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.3rem 0;
+    color: var(--ink);
+  }
+
+  a:hover {
+    color: var(--cobalt);
   }
 </style>

@@ -23,16 +23,17 @@ void main() {
 vec2 p = vec2(gl_FragCoord.x, uView.y * uK - gl_FragCoord.y) / uK;
 vec2 d = (p - uLight) / 100.0; // in units of 100 px, so squares stay small on phones
 float r2 = dot(d, d);
-float core = exp(-r2 / 0.18);
-float mid = exp(-r2 / 3.2);
+// a soft centre: wide gaussian falloff, no hard white peak
+float core = exp(-r2 / 0.6);
+float mid = exp(-r2 / 3.6);
 float wide = 1.0 / (1.0 + r2 / 25.0);
 vec3 col = uPaper;
 if (uDark > 0.5) {
-  col += (vec3(0.47, 0.6, 1.0) * 0.05 * wide + vec3(0.6, 0.72, 1.0) * 0.1 * mid + vec3(0.92, 0.95, 1.0) * 0.34 * core) * uFade;
+  col += (vec3(0.47, 0.6, 1.0) * 0.05 * wide + vec3(0.6, 0.72, 1.0) * 0.09 * mid + vec3(0.78, 0.85, 1.0) * 0.12 * core) * uFade;
 } else {
-  // a blue-violet pool with a white-hot centre, so the light reads on paper
-  col = mix(col, uTint, (0.1 * wide + 0.55 * mid) * uFade);
-  col = mix(col, vec3(1.0), 0.85 * core * uFade);
+  // a blue-violet pool with a pale, diffused centre, so the light reads on paper without glare
+  col = mix(col, uTint, (0.1 * wide + 0.48 * mid) * uFade);
+  col = mix(col, vec3(1.0), 0.4 * core * uFade);
 }
 gl_FragColor = vec4(col, 1.0);
 }`;
@@ -365,6 +366,14 @@ export function createAtmosphere(canvas: AnyCanvas, opts: { narrow: boolean; onR
 
   return {
     start: setup,
+    // stop for good: no more frames, and the GPU context is released
+    stop() {
+      if (id) caf(id);
+      id = 0;
+      const g = gl;
+      gl = null;
+      g?.getExtension('WEBGL_lose_context')?.loseContext();
+    },
     size(width: number, height: number, ratio: number) {
       w = Math.max(1, width);
       h = Math.max(1, height);

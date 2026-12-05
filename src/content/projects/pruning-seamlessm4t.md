@@ -6,8 +6,7 @@ order: 2
 year: 2026
 context: CSE465 Machine Learning, North South University. Supervisor Dr. Nabeel Mohammed.
 team: Team of three
-role: Compression pipeline, final multilingual notebooks, local inference and the duplex web app.
-problem: SeamlessM4T v2 translates speech directly into speech, but its 1.8B-parameter path needs a server-class GPU.
+role: Individual encoder-pruning study; in the team pipeline, the compression pipeline, final multilingual notebooks, local inference and the duplex web app.
 evidence:
   - value: −39.7%
     label: parameters, 1.8055B to 1.0879B
@@ -17,7 +16,7 @@ evidence:
     label: VRAM, running on an RTX 3050 Laptop GPU
   - value: 72.6%
     label: of baseline ChrF retained (46.49 to 33.73)
-evidenceNote: Team results from the final pipeline. Measured on eight directions between English and Bengali, Mandarin, Arabic and Hindi, 25 FLEURS utterances each (200 total). Quality dropped; it was not preserved.
+evidenceNote: Team results from the final eight-phase pipeline, measured on eight directions between English and Bengali, Mandarin, Arabic and Hindi (25 FLEURS utterances each, 200 total). The measured trade-off is 39.7% fewer parameters and 1.84× faster inference, retaining 72.6% of baseline ChrF.
 stack: [Python, PyTorch, Hugging Face Transformers, PEFT (LoRA / DoRA), knowledge distillation, FastAPI, WebSockets, AudioWorklet]
 repo: https://github.com/rayedriasat/Pruning-SeamlessM4T
 cover: ../../assets/projects/seamless-duplex.jpg

@@ -31,20 +31,20 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
-  url: profile.site,
+  url: Astro.site?.href,
   email: `mailto:${profile.email}`,
   image: new URL('/og.png', Astro.site).href,
-  jobTitle: 'Computer Science undergraduate',
+  jobTitle: 'Computer Science and Engineering undergraduate researcher',
   description: profile.description,
   address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
   affiliation: { '@type': 'CollegeOrUniversity', name: 'North South University', url: 'https://www.northsouth.edu' },
   knowsAbout: [
     'Machine learning',
-    'Multimodal AI',
+    'Vision-language models',
+    'Hallucination evaluation',
+    'Speech recognition',
     'Model compression',
     'Efficient inference',
-    'Retrieval-augmented generation',
-    'Software engineering',
   ],
   sameAs: [profile.github, profile.linkedin, profile.icpc],
 };
@@ -58,15 +58,21 @@ const person = {
     <meta name="theme-color" content="#f7f4ec" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      // Before first paint: the stored theme, else the system setting. No flash of the wrong theme.
+      // Before first paint: stored choices win, else the OS settings. No flash of the wrong theme or mode.
       (() => {
         const d = document.documentElement;
         let t = null;
+        let k = null;
         try {
           t = localStorage.getItem('theme');
+          k = localStorage.getItem('kinetic-mode');
         } catch {}
         if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         d.dataset.theme = t;
+        // Kinetic is opt-in. An explicit "on" is never overridden by the OS reduced-motion setting,
+        // so it survives every page change; first-time visitors get the calm academic view.
+        d.dataset.kinetic = k === 'on' ? 'on' : 'off';
+        d.classList.toggle('motion', k === 'on' || !matchMedia('(prefers-reduced-motion: reduce)').matches);
         d.classList.add('js');
         if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0f1422';
         // A reload starts the page from the top (browsers would restore the old scroll position,
@@ -86,15 +92,6 @@ const person = {
             );
           }
         } catch {}
-        // Entrance animations wait for the fonts (at most 0.45 s), so text never re-flows mid-animation.
-        const go = () => d.classList.add('fonts-ready');
-        setTimeout(go, 450);
-        if (document.fonts && document.fonts.load) {
-          Promise.all([
-            document.fonts.load('500 1em "Newsreader Variable"'),
-            document.fonts.load('400 1em "IBM Plex Sans"'),
-          ]).then(go, go);
-        } else go();
       })();
     </script>
     <title>{title}</title>
@@ -102,7 +99,9 @@ const person = {
     <link rel="canonical" href={canonical} />
     <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="author" content={profile.name} />
 
@@ -120,7 +119,7 @@ const person = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script type="application/ld+json" set:html={JSON.stringify(person).replaceAll('<', '\\u003c')} />
     <Analytics />
   </head>
   <body>

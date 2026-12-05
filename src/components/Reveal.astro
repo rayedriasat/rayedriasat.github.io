@@ -1,59 +1,42 @@
 ---
-// Marks content to fade in as it scrolls into view (styles in global.css).
-// Margin notes come in from the left, figures and side panels from the right, the rest rises.
-// Anything already on screen when the script runs is left alone, so nothing blinks.
+// Content rises into place as it scrolls in (styles in global.css, under html.motion only).
+// Only what starts below the fold is marked, and it fires 80px before it enters the viewport,
+// so nothing visible is ever hidden or dimmed. Reduced motion without Kinetic mode: nothing runs.
 ---
 
 <script>
-  const GROUPS = '.news, .strengths, .demos, .awards, .skills, .photos, .certs, .prose, .evidence, .links, .interest-list';
-  const RIGHT = '.figure, .hero-figure, .ri-side, .photos > *';
+  const GROUPS = '.dated, .skills, .photos, .certs, .demos, .card-grid, .evidence';
 
-  // Set up after the first frame is on screen, so it never delays the first paint.
   const init = () => {
     const root = document.documentElement;
-    const vh = innerHeight;
-    const offscreen = (el: Element) => el.getBoundingClientRect().top > vh * 0.92;
+    if (!root.classList.contains('motion') || !('IntersectionObserver' in window)) return;
+    const below = innerHeight;
     const items: Element[] = [];
-    const mark = (el: Element, dir: string) => {
-      if (!offscreen(el)) return;
-      (el as HTMLElement).dataset.reveal = dir;
+    const mark = (el: Element) => {
+      if (el.getBoundingClientRect().top <= below) return;
+      (el as HTMLElement).dataset.reveal = '';
       items.push(el);
     };
-    const dirFor = (el: Element) => (el.matches(RIGHT) ? 'right' : el.matches('.ri-head') ? 'scale' : 'up');
-
-    for (const entry of document.querySelectorAll('.entry')) {
-      if (offscreen(entry)) {
-        (entry as HTMLElement).dataset.rule = '';
-        items.push(entry);
-      }
-      const note = entry.querySelector(':scope > .note');
-      if (note) mark(note, 'left');
-      const body = entry.querySelector(':scope > .body');
-      if (!body) continue;
+    for (const body of document.querySelectorAll('main .entry > .body, main .entry > .note')) {
       for (const child of body.children) {
-        if (child.matches('.entry') || child.querySelector('.entry')) continue;
-        if (child.matches(GROUPS)) for (const c of child.children) mark(c, dirFor(c));
-        else mark(child, dirFor(child));
+        if (child.matches(GROUPS)) for (const c of child.children) mark(c);
+        else mark(child);
       }
     }
-    // the main figure on inner pages sits outside an entry
-    for (const fig of document.querySelectorAll('.hero-figure')) mark(fig, 'right');
-
-    root.classList.add('reveal-on');
     const io = new IntersectionObserver(
       (entries) => {
         // whatever arrives together is staggered in reading order
-        const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-        arriving.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-        arriving.forEach((el, i) => {
-          (el as HTMLElement).style.setProperty('--ri', String(Math.min(i, 6)));
-          el.classList.add('in');
-          io.unobserve(el);
-        });
+        entries
+          .filter((e) => e.isIntersecting)
+          .forEach((e, i) => {
+            (e.target as HTMLElement).style.setProperty('--ri', String(Math.min(i, 4)));
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          });
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px 80px 0px', threshold: 0.01 },
     );
-    for (const el of items) io.observe(el);
+    items.forEach((el) => io.observe(el));
   };
-  if ('IntersectionObserver' in window) requestAnimationFrame(() => setTimeout(init, 0));
+  requestAnimationFrame(() => setTimeout(init, 0));
 </script>

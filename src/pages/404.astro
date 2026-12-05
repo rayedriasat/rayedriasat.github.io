@@ -4,12 +4,16 @@ import Base from '../layouts/Base.astro';
 
 <Base title="Page not found | Rayed Riasat Rabbi" description="This page does not exist.">
   <section class="wrap">
-    <div class="entry nf">
+    <div class="entry page-head nf">
       <div class="note mono load-in"><p>404</p></div>
       <div class="body">
         <h1 class="load-in" style="--d: 1">This page doesn’t exist.</h1>
-        <p class="lede load-in" style="--d: 2">The link may be out of date. Everything on this site is reachable from the homepage.</p>
-        <p class="load-in" style="--d: 3"><a class="action primary" href="/">Go to the homepage</a></p>
+        <p class="lede load-in" style="--d: 2">The link may be out of date. Everything on this site is one click from these pages.</p>
+        <p class="action-row load-in" style="--d: 3">
+          <a class="action primary" href="/">Home</a>
+          <a class="action" href="/research/">Research</a>
+          <a class="action" href="/projects/">Projects</a>
+        </p>
       </div>
     </div>
   </section>
@@ -17,11 +21,6 @@ import Base from '../layouts/Base.astro';
 
 <style>
   .nf {
-    border-top: 0;
     min-height: 60vh;
-  }
-
-  h1 {
-    margin-bottom: 1rem;
   }
 </style>

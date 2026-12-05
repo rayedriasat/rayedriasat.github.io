@@ -7,7 +7,6 @@ year: 2025–26
 context: CSE299 Junior Design, North South University
 team: Team of four
 role: Project lead. Worked across the Flutter client and FastAPI backend.
-problem: Research tools usually force a choice between cloud storage you don't control and a local PDF reader with no search, AI or collaboration.
 evidence:
   - value: Best Session Performer
     label: IEB APMEE 2025, where the ScholarMate paper was presented

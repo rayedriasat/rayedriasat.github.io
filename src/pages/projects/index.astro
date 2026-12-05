@@ -1,0 +1,314 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectFeature from '../../components/ProjectFeature.astro';
+import { demos, archive } from '../../data/site';
+import luminaShot from '../../assets/projects/lumina-player.jpg';
+import lpxShot from '../../assets/projects/lpx-app.jpg';
+import rds2Shot from '../../assets/demos/rds2-simulator.jpg';
+import rdsvancedShot from '../../assets/demos/rds2vanced.jpg';
+
+const flagship = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const shots = { lumina: luminaShot, lpx: lpxShot, rds2: rds2Shot, rdsvanced: rdsvancedShot };
+---
+
+<Base
+  title="Projects | Rayed Riasat Rabbi"
+  description="Systems built by Rayed Riasat Rabbi: ScholarMate, a pruned SeamlessM4T speech translator, Lumina, LogicPuzzleX and KajBuzz, with live demos and an engineering archive."
+>
+  <section class="wrap" aria-labelledby="page-title">
+    <header class="entry page-head">
+      <div class="note mono load-in">
+        <p>2025 to 2026</p>
+      </div>
+      <div class="body">
+        <h1 id="page-title" class="load-in" style="--d: 1">Projects</h1>
+        <p class="lede load-in" style="--d: 2">
+          Systems I designed and shipped under hard constraints: no server, no network, 4 GB of GPU memory, or a result that has
+          to survive a rerun. The constraint usually decides the architecture.
+        </p>
+        <ul class="jumps load-in" style="--d: 3" aria-label="On this page">
+          <li><a href="#flagship">Flagship systems<span class="n">({flagship.length})</span></a></li>
+          <li><a href="#demos">Live demos<span class="n">({demos.length})</span></a></li>
+          <li><a href="#archive">Engineering archive<span class="n">({archive.length})</span></a></li>
+        </ul>
+      </div>
+    </header>
+  </section>
+
+  <section class="wrap" id="flagship" aria-labelledby="flagship-title">
+    <div class="entry section-head">
+      <div class="note mono"><p>Four include a full case study.</p></div>
+      <div class="body">
+        <h2 id="flagship-title" class="sub">Flagship systems</h2>
+      </div>
+    </div>
+    {flagship.map((p) => <ProjectFeature project={p} />)}
+  </section>
+
+  <section class="wrap" id="demos" aria-labelledby="demos-title">
+    <div class="entry">
+      <div class="note mono">
+        <p>Static apps on GitHub Pages. They run entirely in your browser.</p>
+      </div>
+      <div class="body">
+        <h2 id="demos-title" class="sub">Live demos</h2>
+        <ul class="demos">
+          {
+            demos.map((d) => (
+              <li class="card demo">
+                <a class="shot" href={d.url} tabindex="-1" aria-hidden="true">
+                  <Picture
+                    src={shots[d.image]}
+                    formats={['avif', 'webp']}
+                    widths={[420, 720]}
+                    sizes="(max-width: 720px) 92vw, 30rem"
+                    alt=""
+                    loading="lazy"
+                  />
+                </a>
+                <div class="dbody">
+                  <h3>
+                    <a href={d.url}>
+                      {d.title}
+                      <span class="visually-hidden"> (live demo)</span>
+                    </a>
+                  </h3>
+                  <p class="what">{d.what}</p>
+                  <p class="mono role">{d.role}</p>
+                  <p class="demo-links">
+                    <a href={d.url}>
+                      <Icon name="screen" size={16} /> Open demo<span class="visually-hidden"> of {d.title}</span>
+                    </a>
+                    <a href={d.repo}>
+                      <Icon name="github" size={16} /> Source<span class="visually-hidden"> of {d.title}</span>
+                    </a>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="archive" aria-labelledby="archive-title">
+    <div class="entry">
+      <div class="note mono">
+        <p>Tools, coursework systems and embedded work.</p>
+      </div>
+      <div class="body">
+        <h2 id="archive-title" class="sub">Engineering archive</h2>
+        <div class="table-wrap">
+          <table class="archive">
+            <thead>
+              <tr>
+                <th scope="col">Project</th>
+                <th scope="col">What it does</th>
+                <th scope="col">Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                archive.map((m) => (
+                  <tr>
+                    <th scope="row">{m.repo ? <a href={m.repo}>{m.title}</a> : m.title}</th>
+                    <td>
+                      {m.what}
+                      <span class="mono stackline">{m.stack}</span>
+                    </td>
+                    <td>
+                      <span class="cell-label">Role: </span>
+                      {m.role}
+                      {m.credit && (
+                        <span class="credit">
+                          <b>Upstream credit:</b> {m.credit}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Live demos: an even 2 × 2 grid */
+  .demos {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .demo {
+    overflow: hidden;
+  }
+
+  .shot {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-deep);
+  }
+
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  :global(.motion) .demo:hover .shot :global(img) {
+    transform: scale(1.02);
+  }
+
+  .dbody {
+    padding: 1rem 1.25rem 0.5rem;
+  }
+
+  .demo h3 {
+    font-size: 1.3rem;
+    font-variation-settings: 'opsz' 28;
+    margin-bottom: 0.35rem;
+  }
+
+  .demo h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .demo h3 a:hover {
+    color: var(--cobalt);
+    text-decoration: underline;
+  }
+
+  .what {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .role {
+    color: var(--ink-soft);
+    margin-bottom: 0.1rem;
+  }
+
+  .demo-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+
+  .demo-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+  }
+
+  /* Archive */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .archive {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .archive th,
+  .archive td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 1.25rem 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .archive thead th {
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    border-bottom-color: var(--ink);
+  }
+
+  .archive tbody th {
+    font-weight: 500;
+    width: 20%;
+  }
+
+  .archive td:last-child {
+    width: 34%;
+    color: var(--ink-soft);
+  }
+
+  .cell-label {
+    display: none;
+  }
+
+  .stackline {
+    display: block;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  .credit {
+    display: block;
+    margin-top: 0.4rem;
+  }
+
+  .credit b {
+    color: var(--ink);
+  }
+
+  @media (max-width: 720px) {
+    .demos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .archive thead {
+      display: none;
+    }
+
+    .cell-label {
+      display: inline;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .archive,
+    .archive tbody,
+    .archive tr,
+    .archive th,
+    .archive td {
+      display: block;
+      width: auto !important;
+    }
+
+    .archive tr {
+      border-bottom: 1px solid var(--rule);
+      padding: 0.9rem 0;
+    }
+
+    .archive th,
+    .archive td {
+      border: 0;
+      padding: 0.15rem 0;
+    }
+  }
+</style>

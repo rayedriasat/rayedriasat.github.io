@@ -6,12 +6,12 @@
 // - Other files (favicon, share image): served from the cache, refreshed in the background.
 // Other projects hosted on this origin (/<repo>/ pages) are never touched.
 // Bump VERSION to drop every cache this worker made.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PREFIX = 'rrr-';
 const PAGES = `${PREFIX}pages-${VERSION}`;
 const ASSETS = `${PREFIX}assets-${VERSION}`;
 const FILES = `${PREFIX}files-${VERSION}`;
-const OURS = /^\/(?:$|index\.html$|404\.html$|projects(?:\/|$)|_astro\/|files\/|favicon\.svg$|og\.png$)/;
+const OURS = /^\/(?:$|index\.html$|404\.html$|research(?:\/|$)|projects(?:\/|$)|_astro\/|files\/|favicon-\d+\.png$|apple-touch-icon\.png$|og\.png$)/;
 
 self.addEventListener('install', () => self.skipWaiting());
 
