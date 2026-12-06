@@ -3,7 +3,7 @@ title: KajBuzz
 category: AI-assisted planning
 summary: An academic task planner that places assignments into your free time by priority, deadline and estimated effort, and warns you when the week no longer fits.
 order: 5
-year: 2026
+year: 'Aug 2025 – Sep 2025'
 context: Personal project
 team: Lead developer, with two contributors
 role: Lead developer. Built the scheduling engine, integrations and most of the interface; two collaborators contributed smaller changes.

@@ -3,7 +3,7 @@ title: Pruning SeamlessM4T
 category: Model compression for speech translation
 summary: Structured pruning, recovery and deployment of Meta's 1.8B-parameter SeamlessM4T v2, so that multilingual speech-to-speech translation runs on a 4 GB laptop GPU.
 order: 2
-year: 2026
+year: 'Apr 2026 – Jun 2026'
 context: CSE465 Machine Learning, North South University. Supervisor Dr. Nabeel Mohammed.
 team: Team of three
 role: Individual encoder-pruning study; in the team pipeline, the compression pipeline, final multilingual notebooks, local inference and the duplex web app.
@@ -36,7 +36,7 @@ Structured pruning removes whole layers and vocabulary rows, so the smaller mode
 
 This was a team project. The repository credits me with the compression pipeline, the final multilingual notebooks, local inference and the duplex web app. Teammates: Md. Tanvir Chowdhury and Nazmus Sakib Nihal.
 
-Before the team pipeline, I ran an individual study on the speech encoder alone for English to Bengali. I scored the 24 Conformer layers by the angular distance between their inputs and outputs, kept 14, and tried two ways of recovering quality. Distilling the pruned encoder's hidden states with an MSE loss made the downstream text-to-unit model produce repeated unit tokens, audible as phoneme loops: the pruned encoder's outputs had moved out of the distribution the frozen decoder expected. Fine-tuning on speech-to-text cross-entropy instead pulled the encoder back towards decoder-compatible representations. On a 20-utterance FLEURS check, ChrF recovered from 15.93 to 20.74, still well below the 48.12 baseline. These are preliminary individual results, described in the [individual report](https://github.com/rayedriasat/cse465-voice-project/blob/main/CSE465_Project_Summary_Report.md).
+Before the team pipeline, I ran an individual study on the speech encoder alone for English to Bengali. To see if I could prune the encoder, I scored each of the 24 Conformer layers by measuring the angular distance between their input and output and then kept 14 of them. To recover the loss in quality, I tried using the MSE loss to distill the hidden states from the pruned encoder, but this caused the text-to-unit model to produce repeated unit tokens, audible as phoneme loops, because the outputs from the pruned encoder were out-of-distribution for the frozen decoder. I then tried fine-tuning the encoder with the cross-entropy loss for speech-to-text translation, which increased the ChrF score on 20 utterances from the FLEURS test set from 15.93 to 20.74, still well below the 48.12 baseline. These are preliminary individual results, described in the [individual report](https://github.com/rayedriasat/cse465-voice-project/blob/main/CSE465_Project_Summary_Report.md).
 
 ## Method
 

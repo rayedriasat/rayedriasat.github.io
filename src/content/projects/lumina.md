@@ -3,7 +3,7 @@ title: Lumina
 category: Offline-first application
 summary: A course player with no backend. It plays course folders straight from your disk and keeps notes, bookmarks and progress beside the files.
 order: 3
-year: 2026
+year: 'May 2026 – Jun 2026'
 context: Personal project
 team: Individual
 role: Designed and built the whole application.

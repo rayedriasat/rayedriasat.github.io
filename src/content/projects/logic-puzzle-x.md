@@ -3,7 +3,7 @@ title: LogicPuzzleX
 category: Constraint satisfaction and SAT
 summary: A Sudoku solver that shows its reasoning, comparing a ladder of search and propagation techniques with a propositional DPLL solver, and running entirely in the browser.
 order: 4
-year: 2026
+year: 'Oct 2026 – Nov 2026'
 context: CSE440 Artificial Intelligence, North South University
 team: Team of four
 role: Puzzle modelling, constraint propagation and the puzzle generator.

@@ -3,8 +3,8 @@ title: ScholarMate
 category: AI research workspace
 summary: An offline-first workspace for reading, annotating, searching and discussing research papers, with every file kept in the user's own Google Drive.
 order: 1
-year: 2025–26
-context: CSE299 Junior Design, North South University
+year: 'Oct 2025 – Feb 2026'
+context: Junior Capstone Design, CSE299, North South University
 team: Team of four
 role: Project lead. Worked across the Flutter client and FastAPI backend.
 evidence:
@@ -24,7 +24,7 @@ Researchers keep their papers in one place, read them in another, annotate in a 
 
 ## Why it was interesting
 
-The design question was how much of a modern AI workspace can work without the server owning anything. ScholarMate treats Google Drive as the only file store and a local database as the working copy, so the backend holds just metadata, annotations and search indexes. That constraint shaped every other decision: sync, permissions and retrieval all had to work against files the service does not own.
+An interesting design challenge was to build a modern AI workspace with as little stored on the server as possible. In ScholarMate, users keep their files on Google Drive, with a working copy in a database on their own machine. The only things ScholarMate stores on its backend are metadata for the files, annotations made in the files, and search indexes.
 
 ## What I did
 
