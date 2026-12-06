@@ -38,7 +38,7 @@ const systems = [
 ];
 ---
 
-<Base title="Rayed Riasat Rabbi: machine learning research" description={profile.description}>
+<Base title="Rayed Riasat Rabbi: software, AI and research" description={profile.description}>
   <section class="wrap hero" aria-labelledby="hero-title">
     <div class="hero-grid">
       <div class="hero-text">
@@ -47,22 +47,21 @@ const systems = [
           <Icon name="pin" size={16} /> {profile.role}, Dhaka
         </p>
         <p class="statement load-in" style="--d: 2">
-          I study whether AI models are as reliable as their evaluations claim, and how to make them cheaper to run.
+          I build software that people rely on, and I test whether AI systems really work as well as their numbers say.
         </p>
         <p class="hero-lede load-in" style="--d: 3">
-          I am the first author of SCAR, a placebo-controlled evaluation of hallucination fixes on 4 vision-language
-          models that is currently under review for ICLR 2027. My research includes investigating the role of
-          attention sinks in Whisper, developing a “concept eraser” that halves object hallucination in LLaVA on held-
-          out images, recognizing handwritten prescriptions on a laptop GPU, and re-examining self-correction in
-          diffusion language models. On the systems side, I have built an offline-first paper workspace and a pruned
-          speech translator that runs on a 4 GB laptop GPU.
+          I fine-tuned the on-device handwriting model in Doctors Docly, a deployed prescription reader that no longer
+          needs a paid OCR API, led the team behind ScholarMate, an offline-first paper workspace, and wrote the firmware
+          for a care-companion robot. I am also the first author of SCAR, a placebo-controlled evaluation of
+          hallucination fixes on 4 vision-language models that is currently under review for ICLR 2027, and of
+          SilentKV, which makes Whisper’s encoder up to 3.5× faster without retraining.
         </p>
         <p class="seeking load-in" style="--d: 4">
-          <span class="dot" aria-hidden="true"></span>Seeking funded MSc/PhD positions and Research Assistant / Research Engineer
-          roles in Machine Learning.
+          <span class="dot" aria-hidden="true"></span>Graduating in December 2026 and available from January 2027.
         </p>
         <div class="actions load-in" style="--d: 5">
           <a class="action primary" href={profile.cv}><Icon name="file" /> CV (PDF)</a>
+          <a class="action" href={profile.resume}><Icon name="file" /> Résumé</a>
           <a class="action" href={`mailto:${profile.email}`}><Icon name="mail" /> Email</a>
           <a class="brand-link" href={profile.github}><Icon name="github" size={20} /> GitHub</a>
           <a class="brand-link" href={profile.linkedin}><Icon name="linkedin" size={20} /> LinkedIn</a>
@@ -101,38 +100,6 @@ const systems = [
     </ul>
   </section>
 
-  <section class="wrap" id="research" aria-labelledby="research-title">
-    <div class="entry">
-      <div class="note">
-        <p class="mono">Research interests</p>
-        <ul class="areas">{interests.map((i) => <li>{i}</li>)}</ul>
-      </div>
-      <div class="body">
-        <h2 id="research-title">Selected research</h2>
-        <ul class="card-grid">
-          {
-            selected.map((r) => (
-              <li class="card rcard">
-                <p class="rhead">
-                  <span class="status" data-s={r.status}>{r.status}</span>
-                  <span class="mono">{r.role}</span>
-                </p>
-                <h3>
-                  <a href={`/research/#${r.id}`}>{r.name}</a>
-                </h3>
-                <p class="rtitle">{r.title}</p>
-                <p class="rmetric">
-                  <strong>{r.metrics[0].value}</strong> {r.metrics[0].label}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
-        <a class="more-link" href="/research/">All {research.length} research lines, papers and presentations</a>
-      </div>
-    </div>
-  </section>
-
   <section class="wrap" id="systems" aria-labelledby="systems-title">
     <div class="entry">
       <div class="note mono">
@@ -164,6 +131,38 @@ const systems = [
           }
         </ul>
         <a class="more-link" href="/projects/">All projects, live demos and the engineering archive</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="research" aria-labelledby="research-title">
+    <div class="entry">
+      <div class="note">
+        <p class="mono">Research interests</p>
+        <ul class="areas">{interests.map((i) => <li>{i}</li>)}</ul>
+      </div>
+      <div class="body">
+        <h2 id="research-title">Selected research</h2>
+        <ul class="card-grid">
+          {
+            selected.map((r) => (
+              <li class="card rcard">
+                <p class="rhead">
+                  <span class="status" data-s={r.status}>{r.status}</span>
+                  <span class="mono">{r.role}</span>
+                </p>
+                <h3>
+                  <a href={`/research/#${r.id}`}>{r.name}</a>
+                </h3>
+                <p class="rtitle">{r.title}</p>
+                <p class="rmetric">
+                  <strong>{r.metrics[0].value}</strong> {r.metrics[0].label}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="more-link" href="/research/">All {research.length} research lines, papers and presentations</a>
       </div>
     </div>
   </section>
@@ -230,6 +229,7 @@ const systems = [
         <p class="email"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
         <dl class="channels">
           <div><dt>CV</dt><dd><a href={profile.cv}>Rayed_Riasat_Rabbi_CV.pdf</a></dd></div>
+          <div><dt>Résumé</dt><dd><a href={profile.resume}>Rayed_Riasat_Rabbi_Resume.pdf</a> (one page)</dd></div>
           <div><dt>GitHub</dt><dd><a href={profile.github}>github.com/rayedriasat</a></dd></div>
           <div><dt>LinkedIn</dt><dd><a href={profile.linkedin}>linkedin.com/in/rayed-riasat-rabbi</a></dd></div>
           <div><dt>Location</dt><dd>{profile.location}</dd></div>

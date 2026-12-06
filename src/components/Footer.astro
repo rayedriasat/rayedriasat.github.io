@@ -14,6 +14,7 @@ const year = new Date().getFullYear();
       <ul>
         {nav.filter((n) => !n.href.includes('#')).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
         <li><a href={profile.cv}>CV (PDF)</a></li>
+        <li><a href={profile.resume}>Résumé (PDF)</a></li>
       </ul>
       <ul>
         <li><a href={`mailto:${profile.email}`}>Email</a></li>

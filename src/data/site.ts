@@ -10,8 +10,9 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/rayed-riasat-rabbi/',
   icpc: 'https://icpc.global/ICPCID/26M4UKZQFUHS',
   cv: '/files/Rayed_Riasat_Rabbi_CV.pdf',
+  resume: '/files/Rayed_Riasat_Rabbi_Resume.pdf',
   description:
-    'Rayed Riasat Rabbi is a Computer Science and Engineering undergraduate at North South University researching the reliability of vision-language models, speech-transformer efficiency and model compression.',
+    'Rayed Riasat Rabbi is a Computer Science and Engineering student at North South University who builds deployed software, embedded systems and AI tools, and researches the reliability and efficiency of AI models.',
 };
 
 // Google Analytics 4 measurement ID ("G-XXXXXXXXXX", from GA4 Admin → Data streams).
@@ -20,8 +21,8 @@ export const analytics = { ga4: 'G-CKT27BFGXB' };
 
 export const nav = [
   { label: 'Home', href: '/' },
-  { label: 'Research', href: '/research/' },
   { label: 'Projects', href: '/projects/' },
+  { label: 'Research', href: '/research/' },
   { label: 'Contact', href: '/#contact' },
 ];
 
@@ -337,11 +338,11 @@ export const education = {
 };
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Languages', items: ['Python', 'C', 'C++', 'Java', 'TypeScript', 'Dart', 'PHP', 'Lua'] },
+  { group: 'Languages', items: ['Python', 'Java', 'C', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'Dart', 'PHP', 'Lua'] },
   {
     group: 'ML and research',
     items: ['PyTorch', 'Hugging Face Transformers', 'scikit-learn', 'model evaluation', 'structured pruning', 'knowledge distillation', 'LoRA / DoRA', 'RAG'],
   },
-  { group: 'Systems', items: ['FastAPI', 'Django', 'Flutter', 'React Native', 'Tauri', 'WebSockets', 'PostgreSQL', 'SQLite', 'Supabase'] },
+  { group: 'Systems', items: ['FastAPI', 'Django', 'Next.js', 'React', 'Flutter', 'React Native', 'Tauri', 'WebSockets', 'PostgreSQL', 'MySQL', 'SQLite', 'Supabase', 'STM32 embedded C'] },
   { group: 'Infrastructure', items: ['Git', 'GitHub Actions', 'Linux', 'Kaggle', 'RunPod', 'Vast.ai', 'uv', 'LaTeX'] },
 ];
